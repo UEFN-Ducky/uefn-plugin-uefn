@@ -33,7 +33,7 @@ using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
 using { /UnrealEngine.com/Assets }
 using { /UnrealEngine.com/BasicShapes }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module, kept: positions come from fort_character.GetTransform() (verse spatial_math_migration)
 using { /Verse.org/Assets }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/SceneGraph/KeyframedMovement }

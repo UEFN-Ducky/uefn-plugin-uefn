@@ -4,7 +4,7 @@ metadata:
   order: 3
   label: "Scoped / readonly keys"
   default_enabled: false
-  load_condition: "Island Settings key is readonly_override, CreativeMutator_*, FortPlayerSettingsComponentBase, or Epic SetDeviceProperty failed on a scoped property"
+  load_condition: "Island Settings key is readonly_override, CreativeMutator_*, FortPlayerSettingsComponentBase, or Epic SetClassicDeviceOption failed on a scoped property"
 ---
 
 # Scoped Island Settings keys (readonly via MCP today)
@@ -16,7 +16,7 @@ PropertyScope="CreativeMutator_WeaponSettings", PropertyName="Enabled"
 → inspect key: CreativeMutator_WeaponSettings:Enabled
 ```
 
-Property reads (Epic `GetDeviceProperties`, or Ducky `get_actor_properties`) surface these as:
+Raw property reads (Ducky `get_actor_properties`, Epic `ObjectToolset.GetProperties`) surface these as:
 
 ```json
 {
@@ -39,8 +39,8 @@ They are **readable as override strings** but **not writable** through `actor.se
 ## What to do
 
 1. Prefer an **unscoped** writable twin when it exists (`bGliderRedeployable`, `VoiceChat`, `MaxPlayers`, …).
-2. For true scoped-only options → set them in the UEFN **Details** panel on Island Settings (or ask for a future MCP override writer).
-3. Do **not** loop Epic `SetDeviceProperty` / `execute_python` retries on `readonly_override` keys.
+2. For true scoped-only options → if Epic `ListClassicDeviceOptions` lists them, set them with `SetClassicDeviceOption` (it writes like the Details panel); otherwise set them in the UEFN **Details** panel on Island Settings.
+3. Do **not** loop Epic `SetClassicDeviceOption` / `ObjectToolset.SetProperties` / `execute_python` retries on `readonly_override` keys.
 
 ## Side components (also on the actor)
 
@@ -51,4 +51,4 @@ Voice, music, sidekicks, temporary teams live on **instance components**, not al
 - `BP_FortUserOptionsComponent_Sidekicks_C`
 - `BP_UserOptionComponent_TemporaryTeams_C`
 
-Treat those as out of scope for `SetDeviceProperty` unless `GetDeviceProperties` exposes a plain writable key.
+Treat those as out of scope for `SetClassicDeviceOption` unless `ListClassicDeviceOptions` exposes a plain writable key.

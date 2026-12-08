@@ -66,7 +66,7 @@ rows → paging (`umg_recipes` 4). Row hover: small-button hover preset on the r
 
 `UniformGridPanel Slots_Grid` with R × C pre-placed `UW_Inv_Slot` widgets (icon + qty).
 Screen fields `Slot<N>Icon` (texture), `Slot<N>QtyText`, `IsSlot<N>Filled` → Visibility.
-Generate the fields and bindings for all N in one `execute_tool_script`, not one call each.
+Generate the fields and bindings for all N in one Epic `execute_python` script (`await call_tool`), not one call each.
 
 ### E. Progress bar
 

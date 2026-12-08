@@ -78,13 +78,16 @@ enemy_spawn_manager<public> := class(creative_device):
 ```verse
 using { /Fortnite.com/Devices }
 using { /UnrealEngine.com/BasicShapes }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /Verse.org/SpatialMath }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 
-# Spawns a collidable, queryable box. SizeCm = full edge lengths in cm (X/Y/Z).
+# Spawns a collidable, queryable box. Position and SizeCm are /Verse.org/SpatialMath
+# (Forward/Left/Up); SizeCm = full edge lengths in cm. A position from the old X/Y/Z module
+# (fort_character.GetTransform()) goes in as FromVector3(OldPos), called in the caller's file
+# (FromVector3 lives in the old module).
 SGSpawnBlockBox<public>(Sim : entity, Position : vector3, SizeCm : vector3, ?Visible : logic = false) : entity =
-    ScaleVec := vector3{X := Max(SizeCm.X / 100.0, 0.05), Y := Max(SizeCm.Y / 100.0, 0.05), Z := Max(SizeCm.Z / 100.0, 0.05)}
+    ScaleVec := vector3{Forward := Max(SizeCm.Forward / 100.0, 0.05), Left := Max(SizeCm.Left / 100.0, 0.05), Up := Max(SizeCm.Up / 100.0, 0.05)}
     Block := entity{}
     Mesh := cube{Entity := Block}
     set Mesh.Collidable = true
@@ -93,13 +96,13 @@ SGSpawnBlockBox<public>(Sim : entity, Position : vector3, SizeCm : vector3, ?Vis
     Block.AddComponents(array{Mesh})
     # AddEntities first, then SetGlobalTransform: a pose set before adding is overwritten.
     Sim.AddEntities(array{Block})
-    Block.SetGlobalTransform(FromTransform(transform{Translation := Position, Rotation := IdentityRotation(), Scale := ScaleVec}))
+    Block.SetGlobalTransform(transform{Translation := Position, Rotation := IdentityRotation(), Scale := ScaleVec})
     Block
 
 # Uniform cube. The option is `?Show`, not `?Visible`: forwarding `?Visible := Visible`
 # collides with this function's own parameter and is rejected as ambiguous.
 SGSpawnBlockCube<public>(Sim : entity, Position : vector3, EdgeCm : float, ?Show : logic = false) : entity =
-    SGSpawnBlockBox(Sim, Position, vector3{X := EdgeCm, Y := EdgeCm, Z := EdgeCm}, ?Visible := Show)
+    SGSpawnBlockBox(Sim, Position, vector3{Forward := EdgeCm, Left := EdgeCm, Up := EdgeCm}, ?Visible := Show)
 
 SGRemoveEntity<public>(Ent:entity):void =
     Ent.RemoveFromParent()

@@ -76,7 +76,7 @@ the VFX tools never wrap material editing.
 
 ```
 ducky_get_status                                 # 0. Epic first when epic_mcp_online
-# unreal__* NiagaraToolsets.NiagaraToolset_System / ProgrammaticToolset for 5+
+# unreal__* NiagaraToolsets.NiagaraToolset_System / Epic execute_python + call_tool for 5+
 niagara_capabilities({})                         # listener second — require fx_converter: true
 create_folder {content_root}<Effect>/{Niagara,Materials,MaterialInstances,Meshes}
 # materials: Epic MaterialTools first, else materials MCP -> master + MIs

@@ -29,11 +29,13 @@ Big levels: fewer, larger pieces; build or stream at most one piece per tick; mo
 
 **Epic UEFN MCP FIRST (HARD):** `ducky_get_status` → when `epic_mcp_online`,
 place/move/batch via nested Epic `unreal__*` only
-(`unreal__list_toolsets` → `unreal__describe_toolset` → `unreal__call_tool`).
-Devices → `ValkyrieFortniteToolset.DeviceToolset` (`PlaceDevice`). Actors/props →
+(`unreal__list_toolsets` → `unreal__describe_toolsets` → `unreal__call_tool`).
+Devices → `CreativeDeviceTools.CreativeDeviceSubsystem` (`ListDeviceAssets`) →
+`EditorToolset.LevelToolset.AddToSceneFromAsset`. Actors/props →
 `EditorToolset.LevelToolset` (`AddToSceneFromClass`) / `EditorToolset.ActorToolset`. **5+ placements** →
-`editor_toolset.toolsets.programmatic.ProgrammaticToolset` `execute_tool_script`
-(not a listener `execute_python` loop). PIC/session →
+one Epic `editor_toolset.toolsets.python_scripting.PythonScriptingTools` `execute_python`
+script of `await call_tool("Toolset.Tool", …)` calls (`read_me` once per session; not raw
+`unreal` spawn APIs, not a listener `execute_python` loop). PIC/session →
 `ValkyrieFortniteToolset.SessionToolset`. Map: `skill_read_subskill("uefn", "epic_mcp")`.
 
 Ducky listener is **second** — spatial facts (`get_actor_bounds`, `find_clear_area`,
@@ -49,12 +51,13 @@ SERIAL: one mutating/editor call per assistant message.. Gameplay SFX/horns = Cr
 **Audio Player** only (`creative_devices`) — never prop kits for “horn”.
 
 **Place like Content Drawer (HARD):** search `/Game/Creative/**` → keep only
-`BlueprintGeneratedClass` / `*_C`. **5+ Fortnite pieces** → ProgrammaticToolset
-`execute_tool_script` → `EditorToolset.LevelToolset.AddToSceneFromClass`
+`BlueprintGeneratedClass` / `*_C`. **5+ Fortnite pieces** → Epic `PythonScriptingTools`
+`execute_python` → `await call_tool("EditorToolset.LevelToolset.AddToSceneFromClass", …)`
 with `actorType.refPath` = full `Package.Asset_C`, then `LevelToolset.SetActorFolder` in the same script.
-**Never** `AddToSceneFromAsset` for `/Game/Creative` — that spawns
+**Never** `AddToSceneFromAsset` for a `/Game/Creative` prop — that spawns
 `FortStaticMeshActor` and cook-fails `AssetValidator_AssetReferenceRestrictions`.
-Devices → `ValkyrieFortniteToolset.DeviceToolset.PlaceDevice` (location + yaw, no Scale).
+Devices → `ListDeviceAssets` → `LevelToolset.AddToSceneFromAsset` (location + yaw, no Scale),
+then `ObjectToolset.GetClass`: `FortStaticMeshActor` → delete, place the `…_C` with `AddToSceneFromClass`.
 Skip `StaticMesh`, `/BakeData/`, `/HLOD/`, `SM_*`, `…/Meshes/`. Leftover
 `spawn_actor(asset_path=…_C, label=…, folder=…)` only for props Epic cannot place.
 Trees: `foliage_list_sources` → `foliage_scatter(sources=those `_C` paths)`.
@@ -118,7 +121,7 @@ Always `search_assets(search=…, directory=…)` — never `query` / `name_filt
 
 ```
 ducky_get_status                            # 0. Epic first when epic_mcp_online
-unreal__* LevelToolset / PlaceDevice         #    official UEFN MCP
+unreal__* LevelToolset / CreativeDeviceSubsystem #  official UEFN MCP
 get_asset_info / get_actor_bounds           # 1. know the SIZE
 find_clear_area({"near": [x,y,z], "extent": [ex,ey,ez]})   # 2. know it FITS
 spawn_actor({"asset_path": "...", "location": <spot>, "label": "...", "folder": "..."})
@@ -150,8 +153,8 @@ hand-placed cubes.
 When the user asks for a **large custom** greybox (dozens–hundreds of volumes)
 that is not a preset, **do not** issue hundreds of `spawn_actor` turns and
 **do not** loop `EditorLevelLibrary.spawn_actor_from_object` inside
-`execute_python` (refused; freezes UEFN). Use Epic ProgrammaticToolset for 5+
-editor ops, or the layout tools, then serial `spawn_actor` only for leftovers:
+`execute_python` (refused; freezes UEFN). Use one Epic `PythonScriptingTools.execute_python`
+script of `await call_tool(…)` for 5+ editor ops, or the layout tools, then serial `spawn_actor` only for leftovers:
 
 ```
 1. area_list / get_level_bounds + check_area_clear   # find empty footprint / slot

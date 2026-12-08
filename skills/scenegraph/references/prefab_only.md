@@ -1,5 +1,5 @@
 ---
-description: "Prefab-only hard rules — never mutate level instances; edit prefab contents over MCP (PrefabToolset rootEntity + EntityToolset, ApplyPrefabEdits); banned create_prefab_from_entities on instances; transform+KFM orbits; Verse module collisions"
+description: "Prefab-only hard rules — never mutate level instances; edit prefab contents over MCP (SceneGraphEditorSubsystem rootEntity + SceneGraphEditorSubsystem, ApplyPrefabEdits); banned create_prefab_from_entities on instances; transform+KFM orbits; Verse module collisions"
 metadata:
   order: 4
   label: "Prefab-only editing"
@@ -34,22 +34,23 @@ on the level copy as the primary workflow for prefab-owned content.
 
 The prefab asset is editable directly — no prefab editor tab, no UI:
 
-1. `ValkyrieToolset.PrefabToolset` `GetPrefab` `{"prefab": {"refPath":
+1. `EntityEditor.SceneGraphEditorSubsystem` `GetPrefab` `{"prefab": {"refPath":
    "/<Proj>/Prefabs/EP_X.EP_X"}}` (or `CreatePrefab`) → `rootEntity`
    (`/<Proj>/Prefabs/EP_X.Default__EP_X_C`).
-2. `ValkyrieToolset.EntityToolset` on that root: `FindEntities` with
+2. `EntityEditor.SceneGraphEditorSubsystem` on that root: `ListEntities` with
    `rootEntity` (children), `GetComponents`, `AddComponent`,
-   `RemoveComponent`, `SetComponentProperty`, `CreateEntity` with
+   `RemoveComponent`, `CreateEntity` with
    `parentEntity` (required inside a prefab), `SetEntityTransform` (relative
-   to the prefab root).
-3. `PrefabToolset` `ApplyPrefabEdits` (placed copies update only after this;
+   to the prefab root). Component fields: `EditorToolset.ObjectToolset`
+   `ListProperties` / `SetProperties` on the component object.
+3. `SceneGraphEditorSubsystem` `ApplyPrefabEdits` (placed copies update only after this;
    not undoable), then `save_asset` on the prefab yourself.
 
 - A prefab made from a template (`CreatePrefab` `parentClass`, e.g.
   `held_item_template`) already carries the template's components — set
   values, don't re-add them.
 - Do **not** “fix it on the level instance instead” when the user asked for
-  prefab-only edits. Instance drift: `PrefabToolset` `GetPrefabOverrides` /
+  prefab-only edits. Instance drift: `SceneGraphEditorSubsystem` `GetPrefabOverrides` /
   `ResetPrefabInstance`.
 - Never tell the user to open the prefab and edit it in the Details panel
   unless an MCP call above failed twice — then name the call and its error.
@@ -60,7 +61,7 @@ The prefab asset is editable directly — no prefab editor tab, no UI:
 |-------|-----|
 | `create_prefab_from_entities` on an already-placed `EP_*` instance | Can collapse children into an empty shell (lost hierarchy). |
 | Moving/editing `Body_*` / pivots only on the level instance | Instance overrides; other instances and the asset diverge. |
-| Treating level EntityToolset `FindEntities` results as the prefab asset | You are editing the instance, not the definition. |
+| Treating level SceneGraphEditorSubsystem `ListEntities` results as the prefab asset | You are editing the instance, not the definition. |
 
 ### Allowed packaging
 
@@ -105,7 +106,7 @@ EP_SolarSystem
 
 Rules:
 
-1. **Pivots need `transform_component`.** Without it, EntityToolset `FindEntities` shows
+1. **Pivots need `transform_component`.** Without it, SceneGraphEditorSubsystem `ListEntities` shows
    `local_transform_error` and KFM cannot orbit children.
 2. Put orbital radius on the **body** local translation; rotate the **pivot**.
 3. Motion = `keyframed_movement_component`. The class is `<final>`, so a
@@ -117,7 +118,7 @@ Rules:
    `SetKeyframes` — it rebases onto the current transform — and remember
    `SetKeyframes` does not autoplay, so call `Play()`.
 5. Attach custom Verse comps to the **prefab asset** after a Verse build —
-   EntityToolset `AddComponent` on the prefab's entity
+   SceneGraphEditorSubsystem `AddComponent` on the prefab's entity
    (`/<Proj>/_Verse.Verse-<Module>-<class_name>`). Runtime AddComponents from a
    root component is OK if the root component lives on the prefab definition.
 6. Components simulate in the editor as well as in play. If the orbit is still,

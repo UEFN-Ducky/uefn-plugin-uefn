@@ -1,10 +1,10 @@
 ---
-description: "What changed recently in UEFN / Fortnite and which skill covers each item — how to see the changes of the installed build (verse_digest_changes), then: loot pools, perception, camera modifier pieces, modifier order, Day Sequence device from Verse, movement components, input actions, Fab toolset, PCG, quests (Progression API), Health & Damage Pipeline, subscribable events, clock / timer / playable, tags on creative objects, held-item poses, Teleporter props, vehicle fuel, Epic MCP toolset names + profiling / PCG / Sequencer / MetaSound / Prefab / Scene Capture toolsets, Creator Portal Technical tab, Verse asset redirectors, Data Recovery, Gaussian splats, USD import, breaking changes and known issues"
+description: "What changed recently in UEFN / Fortnite and which skill covers each item — how to see the changes of the installed build (verse_digest_changes), then the Dec 5 2026 update (UEFN 44): SpatialMath migration to /Verse.org/SpatialMath, Map API, health & damage and cameras out of Experimental, Scene Graph input and navigation (Experimental), perception handles, skeletal meshes as mesh components (_asset), UI module clash, entity names, component reparenting error, private loot pool fields, BitShiftLeft / BitShiftRight, first over a generator, custom player outfits / Cosmetic API / character templates, new Conversations model, Verse Debugger, pawn origin, Epic MCP execute_python / device tools / renames; earlier: loot pools, perception, camera modifier pieces, modifier order, Day Sequence device from Verse, movement components, input actions, Fab toolset, PCG, quests (Progression API), Health & Damage Pipeline, subscribable events, clock / timer / playable, tags on creative objects, held-item poses, Teleporter props, vehicle fuel, Epic MCP toolset names + profiling / PCG / Sequencer / MetaSound / Prefab / Scene Capture toolsets, Creator Portal Technical tab, Verse asset redirectors, Data Recovery, Gaussian splats, USD import, breaking changes and known issues"
 metadata:
   order: 0
   label: "Recent changes and where they are covered"
   default_enabled: false
-  load_condition: "The user asks what is new or what changed in UEFN / Fortnite / the latest update / release notes, pastes release notes, or asks about something a recent update changed (loot pools, perception, camera modifiers, day sequence, PCG, quests / Progression, health pipeline, Subscribe on events, timers, tags, MCP toolset names, profiling, Creator Portal Technical, redirectors, Data Recovery, a new Verse compile error after an update)"
+  load_condition: "The user asks what is new or what changed in UEFN / Fortnite / the latest update / release notes, pastes release notes, or asks about something a recent update changed (UEFN 44 / the Dec 5 2026 update, SpatialMath deprecation, Forward/Left/Up, Map API, minimap layers, health pipeline publishable, camera far clipping or dampen modifiers gone, Scene Graph input, FindPath, perception entity_handle, SK_ _asset error 3509, UI module 3588, entity naming, custom outfits, Cosmetic API, gemma-4-26b-npc-v1, Verse Debugger, execute_python, loot pools, perception, camera modifiers, day sequence, PCG, quests / Progression, health pipeline, Subscribe on events, timers, tags, MCP toolset names, profiling, Creator Portal Technical, redirectors, Data Recovery, a new Verse compile error after an update)"
 ---
 
 # Recent changes and where they are covered
@@ -15,7 +15,7 @@ stale with every Fortnite update.
 1. `verse_digest_changes()` lists what the newest build on this PC added, removed and changed
    in the Verse API, and what is no longer experimental. Use it first, every time.
 2. `get_verse_api("<name>")` for a definition; `unreal__list_toolsets` /
-   `unreal__describe_toolset` for the Epic MCP tools that exist right now.
+   `unreal__describe_toolsets` for the Epic MCP tools that exist right now.
 3. A name with `@experimental` above it in the digest blocks publishing. No page here decides
    that: the digest does.
 4. When the user pastes release notes, map each item to a row below or to a skill with
@@ -23,11 +23,38 @@ stale with every Fortnite update.
 
 ## Newest
 
+### UEFN 44 (Dec 5 2026)
+
+| Change | What it is | Skill |
+| --- | --- | --- |
+| **SpatialMath migration** | `/UnrealEngine.com/Temporary/SpatialMath` (X/Y/Z) deprecated for `/Verse.org/SpatialMath` (Forward/Left/Up; Left = -Y for positions, not scales). Epic APIs take both now (`TeleportTo`, `Respawn(Transform)`, `SpawnProp`, `GetGlobalViewTransform`, `keyframe_delta.DeltaTransform`); the old module warns from UEFN 45, when persisted `vector3` fields may be retyped | verse `spatial_math_migration` (rule in verse SKILL.md) |
+| `vector2` / `vector2i` moved | now in `/UnrealEngine.com/Temporary/UI` (old names still work); known issue: that import + the old SpatialMath = ambiguous `Distance` | verse `spatial_math_migration`, `compile_errors` |
+| **Map API** | `/Fortnite.com/UI/Map`: `map_layer` per `agent_group` (View, Appearance, Priority), `AddMapLayer` / `RemoveMapLayer` / `GetMapLayers`, capture / texture / material sources, per-player appearance; cleared each round; `Map` / `UI` name clash | verse `map_api` |
+| **Health & damage out of Experimental** | publishable; NPC prefab starting / max Overshield, Shield, Health; weapon damage reaches components on the hit entity and its prefab; pools only in code (`GetHealthPools`, `AddHealthPool` …; saved Details pools dropped); contributors → `Participants`; wildlife ignores pool changes | verse `sys_health_pipeline` |
+| **Cameras out of Experimental** | camera API, modifier stacks and pieces publishable; physical camera `ISO`, `ShutterSpeed`, `FocusDistance`; `FarClippingPlaneDistance` and Far Clipping removed, `NearClippingPlaneDistance` optional; dampen translation / rotation modifiers removed; Field of View modifier (Experimental); user modifiers implement `modifier(camera_state)` | scenegraph `cameras` |
+| **Scene Graph input** (Experimental) | entities subscribe to player input, `OnReceive`; Modal / Menu / HUD / Game priorities; server only; Move's Left positive to the right; `AddMapping` | scenegraph `input` |
+| **Navigation** (Experimental) | `FindPath` → `navigation_path` (ground segments, same frame, doesn't move), `StaleEvent` | scenegraph `navigation` |
+| Perception handles | `DetectedEntity` is an `entity_handle`; Emitter / Detector handles; `GetCurrentSightData` on the detector handle; `MakeEntityHandle`; `HalfAngle` up to pi | scenegraph `perception` |
+| **Skeletal meshes as mesh components** | Project Settings → Verse, on for new projects, irreversible: component `SK_X`, asset `SK_X_asset`; old references → 3509 | scenegraph `components`; verse `compile_errors` |
+| `UI` module in `/Verse.org/SceneGraph` | a project module / folder named `UI` → 3588 ambiguous identifier | verse `compile_errors` |
+| Entity / prefab names | must be Verse identifiers (`Door_01`); existing names keep working; enforcement coming | scenegraph SKILL.md |
+| Component reparenting | adding / moving a component to another entity logs `LogEntity: Error`; will fail later | scenegraph `components` |
+| Pawn entity origin | island setting: Ground (new islands) / Center (existing) | scenegraph SKILL.md |
+| Loot pools (Experimental) | `Options` / `SourceLootPools` private → `AddOption`, `GetOptions`, `AddLootPool`, `RemoveLootPool`, `GetLootPools` | verse `sys_loot_pools` |
+| Language | `BitShiftLeft[Value, Count]` / `BitShiftRight[…]` (`<decides>`: square brackets; fail on negative counts); `first` over a generator alone can't be the right side of `set` or a map key (3502) | verse `datatypes`, `compile_errors` |
+| **Custom player outfits** | own skeletal mesh on the Fortnite skeleton as the player outfit: outfit prefab + `fort_outfit_cosmetic` + `SetCosmetic`, character templates (Character Template Class), movement components; guard template NPC outfits Experimental; Canvas generates outfits; payout and Game Details rules | scenegraph `custom_outfits`; animation |
+| Conversations model | `gemma-4-26b-npc-v1` replaces `gemini-3.1-flash-lite` (retires Feb 28 2027); Persona Modifier model dropdown | `conversations` |
+| Verse Debugger (Alpha) | VS Code, Run > Start Debugging / F5, needs a UEFN session with Use Verse VM | verse SKILL.md (error checks) |
+| Interactions fixes | interact range matches the prompt; an interactable disabled before the game can be re-enabled; interactables added at runtime work | scenegraph `components` |
+| **Epic MCP** | `execute_python` replaces `execute_tool_script` (ProgrammaticToolset retired); devices through `CreativeDeviceTools.CreativeDeviceSubsystem` (`PlaceDevice`, `Get/Set/ListDeviceProperties` removed); renames (`SolarisEditor.VerseSourceEditorSubsystem`, `EntityEditor.SceneGraphEditorSubsystem`); new toolsets (PCG, WidgetFinder agent toolsets, …); unknown arguments refused | uefn `epic_mcp`, `epic_mcp_ops`, `epic_toolsets`, `creative_devices` (details under MCP below) |
+
+### Before that
+
 | Change | What it is | Skill |
 | --- | --- | --- |
 | **Loot pools** | Weighted loot tables in Verse that return item entities; nested pools; Fortnite's own chest / ammo box / supply drop / food box loot | verse `sys_loot_pools` |
 | **Perception** | Entities that see, hear and feel touch: emitter + detector components, filtered subscriptions | scenegraph `perception` |
-| **Camera modifier pieces** | Attach to entity, boom arm, offset, collision push, dampen translation / rotation, set translation / rotation, panning and dolly framing. The orbit / fixed angle / fixed point modifiers are gone: build them from the pieces | scenegraph `cameras`, `custom_player_controller` |
+| **Camera modifier pieces** | Attach to entity, boom arm, offset, collision push, set translation / rotation, panning and dolly framing (dampen pieces later removed). The orbit / fixed angle / fixed point modifiers are gone: build them from the pieces | scenegraph `cameras`, `custom_player_controller` |
 | **Modifier stacks run in the order added** | `AddModifier(Modifier)` takes the modifier only; positions are gone (cameras and the damage pipeline) | scenegraph `cameras`; verse `sys_health_pipeline` |
 | **Day Sequence device from Verse** | `day_sequence_device`: `Enable` / `Disable` / `FadeIn` / `FadeOut`, time of day, sun, fog, skylight, sky and clouds | verse `devices` |
 | Character movement components | `fort_jump_component`, `fort_crouch_component`, `fort_glide_component`, `fort_skydive_component`, `fort_swim_component`, `fort_down_but_not_out_component`: read each with `get_verse_api` | scenegraph `components` |
@@ -46,7 +73,7 @@ stale with every Fortnite update.
 | --- | --- | --- |
 | **Progression API out of Experimental** | Quests and objectives publishable: `/Verse.org/Progression` `quest`, `objective`, `quest_participant`, `quest_membership`; `/UnrealEngine.com` `basic_quest`, `has_quest_rewards`, `has_quest_presentation`, `progress_objective` | verse `sys_quests` (linked from `sys_progression`, `sys_architecture`) |
 | Progression renames (*not in the notes*) | `JoinQuest` → `Quest.Join(Participant, Info)` returning `result(quest_membership, []quest_error)`; `AbandonQuest` → `Quest.Abandon`; `quest_objective` → `objective`, `SetRequiredCount` → `SetRequiredProgress`; `quest_reward` → `Grant` / `Preview` / `CanReceive`; participant info `Contributes/Observes/Receives` → `Contribute/Observe/Receive`. Old experimental code stops compiling | verse `sys_quests` § migrating, `compile_errors` |
-| **Health & Damage Pipeline** (Experimental, blocks publish) | `/UnrealEngine.com/HealthPipeline` `health_component`, pools, damage/healing events and modifiers; Fortnite shield/overshield pools; built-in weapons damage entities; 9 known issues | verse `sys_health_pipeline` (from `sys_damage_health`) |
+| **Health & Damage Pipeline** (Experimental then; publishable since UEFN 44) | `/UnrealEngine.com/HealthPipeline` `health_component`, pools, damage/healing events and modifiers; Fortnite shield/overshield pools; built-in weapons damage entities; 9 known issues | verse `sys_health_pipeline` (from `sys_damage_health`) |
 | **Events are subscribable** | `event(t)` implements `listenable(t)` (`@available`) — `MyEvent.Subscribe(Handler)` works; a hand-written `Subscribe` extension now clashes (delete it). New `proxy_listenable` / `MakeProxyListenable` | verse `events_subscriptions`, `async`, `umg_verse_field_events`, `whats_new` |
 | **clock / timer / playable** | `clock`, `SecondsSinceEpochClock`, `playable` (Play / Pause / Resume / Stop + events, `playable_stop_reason`), `timer` (ReferenceClock, PlayRate, Start/EndSeconds, Get/SetSeconds) | verse `sys_rounds_timers`, `sys_time_tracking` |
 | `Last[]` | `Array.Last[]`, `Last[OffsetFromLast]` (`<computes><decides>`) | verse `datatypes` |
@@ -85,12 +112,14 @@ stale with every Fortnite update.
 
 | Change | Skill |
 | --- | --- |
-| **Toolsets renamed (breaking):** `editor_toolset.toolsets.{actor,asset,scene,…}` → `EditorToolset.{Actor,Asset,Level,…}Toolset` with PascalCase tools (`SceneTools.add_to_scene_from_class` → `LevelToolset.AddToSceneFromClass`, arg `actorType`); `ValkyrieToolset.{Device,Session}Toolset` → `ValkyrieFortniteToolset.*`; `VerseToolset.VerseToolset`; `ConsoleToolset.LogsToolset`; Python toolset `EnablePythonForMainProject` | uefn `epic_toolsets` (rename table), `epic_mcp` |
+| **Toolsets renamed (breaking):** `editor_toolset.toolsets.{actor,asset,scene,…}` → `EditorToolset.{Actor,Asset,Level,…}Toolset` with PascalCase tools (`SceneTools.add_to_scene_from_class` → `LevelToolset.AddToSceneFromClass`, arg `actorType`); `ValkyrieToolset.{Device,Session}Toolset` → `ValkyrieFortniteToolset.*`; `SolarisEditor.VerseSourceEditorSubsystem`; `ConsoleToolset.LogsToolset`; Python toolset `EnablePythonForMainProject` | uefn `epic_toolsets` (rename table), `epic_mcp` |
 | New toolsets: PCG + PCGSpatial, 7 Sequencer, MetaSound authoring, SoundWave, Prefab, Scene Capture, Curve Atlas, Player State, Insights (Target / Timing / Memory Snapshot), Spatial Profiler, UMG Debug, Widget Static Analysis, Agent Skills, Python Scripting, Geometry | uefn `epic_toolsets` |
 | **Profiling via MCP**: Timing / Verse Insights, Memory Snapshot, Spatial Profiler | uefn `profiling`, `profiling_mcp`, `profiling_fixes` |
 | Cinematics (Sequencer), MetaSound audio, IK Retargeter (in the notes; no IK Retargeter toolset in the live list) | uefn `epic_toolsets`; animation; uefn `audio_metasound`, `creative_devices` (audio) |
-| Exec Python vs programmatic toolset (Ducky: `execute_python` stays last resort) | uefn `epic_mcp_ops` |
-| Classic devices in DeviceToolset: `ListClassicDeviceOptions` / `SetClassicDeviceOption`; `SetDeviceProperty` is Verse-device only | uefn `epic_mcp_ops`, `creative_devices` |
+| Batching through `execute_python` + `call_tool` (UEFN 44 removed `ProgrammaticToolset`; raw `unreal` Python stays last resort) | uefn `epic_mcp`, `epic_mcp_ops` |
+| **UEFN 44 device tools:** `CreativeDeviceTools.CreativeDeviceSubsystem` (`ListDeviceAssets`, classic options, event bindings); placing = `LevelToolset.AddToSceneFromAsset`; Verse device settings = `ObjectToolset` on `Script`; `PlaceDevice` / `Get/Set/ListDeviceProperties` removed | uefn `epic_mcp`, `creative_devices` |
+| **UEFN 44 renames:** `SolarisEditor.VerseSourceEditorSubsystem` (was `VerseToolset.VerseToolset`, `Grep` → `SearchFiles`), `EntityEditor.SceneGraphEditorSubsystem` (was Entity / Prefab toolsets, `FindEntities` → `ListEntities`, component properties via `ObjectToolset`), meta-tools `describe_toolsets` / `describe_tools`; unknown arguments are refused | uefn `epic_mcp`, `epic_toolsets`; scenegraph `editor_tools` |
+| **UEFN 44 new toolsets:** Verse tags (`VerseTagsEditor.VerseTagsEditorSubsystem`), Memory Calculation, WidgetFinder, Input (PIE input), PCG editor subsystem, Unreal Assistant context, 51 Epic agent skills (`AgentSkillToolset.ListSkills`) | uefn `epic_toolsets` |
 | MCP settings in **Editor Settings** (not per project), Start / Stop, config setup button, server instructions, image content, auto-start fix | uefn `epic_mcp` |
 
 ## Publishing and Creator Portal
@@ -100,7 +129,8 @@ stale with every Fortnite update.
 | **Projects > Technical**: Client (Client Crashes, Hitch Rate, Missed Frames) and Server (Frame Time 33.3 ms, CPU 75%, Memory GB; P95 / median; version markers) | uefn `creator_portal` |
 | Rejection explanations with gameplay video, image preview, reviewed thumbnail, audio | uefn `creator_portal` |
 | Memory on every cook, real units (MB), per-asset breakdown, thermometer gone | uefn `creator_portal`, `profiling` |
-| Progression API and PointerZoom publishable; Health Pipeline still Experimental | verse `sys_quests`; `virtualpointer`; verse `sys_health_pipeline` |
+| Progression API and PointerZoom publishable; Health Pipeline and cameras publishable since UEFN 44 | verse `sys_quests`; `virtualpointer`; verse `sys_health_pipeline`; scenegraph `cameras` |
+| Custom player outfits: declare them in Game Details; islands that replace players' outfits lose engagement payout eligibility while that release is live (grace to Mar 31 2027 for islands published before Dec 5 2026); never sell outfits in-island (rule 1.23) | scenegraph `custom_outfits` |
 | EDC feedback form (separate from bug reports) | uefn `creator_portal` |
 
 ## Editor
@@ -140,13 +170,26 @@ in-place ops returned None, `>=` acted like `>` (uefn `epic_mcp_ops`).
 | Issue | Workaround | Skill |
 | --- | --- | --- |
 | Scene Graph camera director not found on a play server; `GetComponent[camera_director_component]` fails | private-only `using { /Fortnite.com/SceneGraphCameras }`; Third Person Controls device for interaction | scenegraph `cameras` |
-| Health Pipeline: rockets ricochet, lightweight projectiles, some non-ballistic weapons, lingering AoE once, physics collisions, healing items, hit FX, no team filtering, zero-delta entries | see the page | verse `sys_health_pipeline` |
-| Adding a component that already belongs to another entity logs a warning (future error) | remove it first or create a new one | scenegraph `components` |
+| Health Pipeline: rockets ricochet, lightweight projectiles, some weapons (Flare Gun), lingering AoE once, physics collisions, healing items, hit FX, no team filtering, zero-delta entries; wildlife ignores pool changes and shields; health component only on NPC templates (not vehicles or building props) | see the page | verse `sys_health_pipeline` |
+| Adding a component that already belongs to another entity logs an error (future: fails) | create a new one per entity | scenegraph `components` |
+| `/UnrealEngine.com/Temporary/UI` + old SpatialMath in one file: ambiguous `vector2` `Distance` | drop the old import or qualify `(/UnrealEngine.com/Temporary/UI:)Distance` | verse `spatial_math_migration` |
+| A project `Map` definition or `UI` module breaks code importing `/Fortnite.com/UI` | rename or qualify | verse `map_api`, `compile_errors` |
+| Entity input: consuming doesn't stop Fortnite's own controls; `=` on actions can fail; server only | see the page | scenegraph `input` |
+| Cameras: player facing and interaction distance still follow the Fortnite camera | Third Person Controls device for interaction | scenegraph `cameras` |
 
 ## Upgrade notes (breaking)
 
 | Break | Fix | Skill |
 | --- | --- | --- |
+| `SK_X` skeletal mesh references → 3509 after *Use Skeletal Meshes as Mesh Components* | `SK_X_asset` for the asset | scenegraph `components`; verse `compile_errors` |
+| Project module / folder `UI` → 3588 with `/Verse.org/SceneGraph` | qualify with the project path | verse `compile_errors` |
+| `set Y = first{X : Xs}` / `first` as a map key → 3502 | bind it to a local first | verse `compile_errors` |
+| Persisted `vector3` retyped to `/Verse.org/SpatialMath` → V3645 | keep the old type until UEFN 45 | verse `spatial_math_migration` |
+| Perception `DetectedEntity` / `Emitter` / `Detector` are handles; `GetRepresentedEntity` returns `entity_handle` | `GetEntity[]`, `GetComponent[]`, `MakeEntityHandle` | scenegraph `perception` |
+| Health pools set in Details / archetypes dropped; `Contributors` → `Participants` | add pools in code | verse `sys_health_pipeline` |
+| `weighted_loot_pool.Options` / `basic_lootable_component.SourceLootPools` private | `AddOption` / `AddLootPool` and getters | verse `sys_loot_pools` |
+| `FarClippingPlaneDistance`, dampen camera modifiers removed; subclassing `camera_modifier` restricted | drop them; `modifier(camera_state)` | scenegraph `cameras` |
+| UMG view bindings with a split struct pin stopped updating (widgets saved before UEFN 44) | in View Bindings re-split the pin or remove orphaned pins, reset values, compile, save | verse `umg_view_bindings` |
 | Own `Subscribe` extension on `event` → ambiguous overload | delete it; use the built-in `Subscribe` | verse `events_subscriptions`, `compile_errors` |
 | `FieldOfViewDegrees`, degree angles on cameras | `FieldOfView`, radians | scenegraph `cameras` |
 | `GlobalModifierPosition` / `VisualModifierPosition` removed | modifier layers | scenegraph `cameras`; verse `compile_errors` |

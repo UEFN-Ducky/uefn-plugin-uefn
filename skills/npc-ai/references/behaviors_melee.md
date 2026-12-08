@@ -34,7 +34,7 @@ using { /Fortnite.com/AI }
 using { /Fortnite.com/Animation/PlayAnimation }   # GetPlayAnimationController
 using { /Fortnite.com/Devices }
 using { /UnrealEngine.com/Assets }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module, kept: positions come from fort_character.GetTransform() (verse spatial_math_migration)
 using { /Verse.org/Assets }
 using { /Verse.org/SceneGraph }   # GetComponent[npc_actions_component]
 using { /Verse.org/Simulation }

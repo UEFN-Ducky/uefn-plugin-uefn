@@ -7,7 +7,7 @@ metadata:
   load_condition: "Configuring a native Creative device (granter, button, spawner, teleporter, audio player…) or placing devices / horns / SFX in the level"
 ---
 
-## Native Creative devices (Epic `ValkyrieFortniteToolset.DeviceToolset`)
+## Native Creative devices (Epic `CreativeDeviceTools.CreativeDeviceSubsystem`)
 
 Epic-built devices: item granters, conditional buttons, player spawners,
 teleporters, timers, **Audio Players**, etc.
@@ -15,38 +15,41 @@ teleporters, timers, **Audio Players**, etc.
 **Prefer nested Epic UEFN MCP** (`skill_read_subskill("uefn", "epic_mcp")`):
 
 ```
-unreal__describe_toolset({ "toolset_name": "ValkyrieFortniteToolset.DeviceToolset" })
+unreal__describe_toolsets({ "toolset_names": ["CreativeDeviceTools.CreativeDeviceSubsystem"] })
 unreal__call_tool({
-  "toolset_name": "ValkyrieFortniteToolset.DeviceToolset",
-  "tool_name": "PlaceDevice",   # or ListDeviceAssets / ListClassicDeviceOptions / SetClassicDeviceOption
-  "arguments": { … }            # XYZ location/rotation; omit Scale — use refPath objects from prior Epic returns
+  "toolset_name": "CreativeDeviceTools.CreativeDeviceSubsystem",
+  "tool_name": "ListDeviceAssets",   # or ListClassicDeviceOptions / SetClassicDeviceOption / event bindings
+  "arguments": { … }                 # use refPath objects from prior Epic returns
 })
 ```
 
+Placing one is `EditorToolset.LevelToolset.AddToSceneFromAsset` with the `assetPath`
+`ListDeviceAssets` gives (XYZ location/rotation, omit Scale) — `epic_mcp`: Placing devices.
+
 **Settings:** classic (Blueprint) devices — granters, buttons, teleporters, Audio
-Player, HUD Controller … — use `ListClassicDeviceOptions(devicePath)` then
+Player, HUD Controller, Island Settings … — use `ListClassicDeviceOptions(devicePath)` then
 `SetClassicDeviceOption(devicePath, optionName, value)` (validated like the Details panel:
 inactive options and unlisted values are rejected; `GetClassicDeviceOptionValues` when
-`allowedValues` is left out). `GetDeviceProperties` / `SetDeviceProperty(device,
-propertyName, value)` are only for **Verse `creative_device`** settings. The device
-toolset had no classic options (old names: `epic_toolsets` rename table).
+`allowedValues` is left out). **Verse `creative_device`** settings live on its `Script`
+sub-object: `EditorToolset.ObjectToolset` `GetProperties({"instance": {"refPath": <device>}, "properties": ["Script"]})` /
+`SetProperties({"instance": {"refPath": <device>}, "values": "{\"Script\": {…}}"})` (`values` is JSON text; `epic_mcp`).
 
 The old Ducky Creative-device find/inspect/set tools were pruned and no longer exist.
-Call `unreal__describe_toolset` first to read the exact argument names — never invent them.
+Call `unreal__describe_toolsets` first to read the exact argument names — never invent them.
 If `ducky_get_status.epic_mcp_online` is false or an Epic call errors twice, degrade:
 `spawn_actor(asset_path=…, location=…, label=…, folder=…)` places props and Verse devices
 and you finish the task — never "offline → stop".
 
 Prefer **Fortnite Creative devices** from `/Game/Creative` (or
 `/Game/Creative/Devices`) for gameplay devices. Confirm Blueprint with
-`search_assets` → Epic `PlaceDevice` (or Ducky `spawn_actor(…_C)` for props only —
+`ListDeviceAssets` → Epic `AddToSceneFromAsset` (or Ducky `spawn_actor(…_C)` for props only —
 skip `StaticMesh` / `/BakeData/` / `/HLOD/` / `SM_*` hits; never spawn a mesh “and fix later”).
 
 **Never scale Fortnite Creative devices (HARD).** Actor `scale` / `set_actor_scale3d`
-/ Epic ActorTools scale / `PlaceDevice` Scale **breaks** buttons, triggers, volumes,
+/ Epic ActorTools scale / a scaled `xform` when placing **breaks** buttons, triggers, volumes,
 barriers, pads, granters, Island Settings. Place with location + rotation only —
-**omit Scale**. To resize, `GetDeviceProperties` then `SetDeviceProperty` (Details
-`Width` / `Height` / `Depth` / zone / tiles). Location and rotation via
+**omit Scale**. To resize, `ListClassicDeviceOptions(devicePath, nameFilter="Width")` then
+`SetClassicDeviceOption` (its `Width` / `Height` / `Depth` / zone / tiles options). Location and rotation via
 `set_actor_transform` are fine. Scale is for props, meshes, and custom assets only.
 
 **SERIAL:** one heavy MCP call → wait → next (never same-turn multi spawn/wire).
@@ -55,14 +58,14 @@ See SERIAL: one mutating/editor call per assistant message..
 | Job | Tool |
 |-----|------|
 | Discover assets | Epic `ListDeviceAssets` |
-| Place | Epic `PlaceDevice` |
-| Read ToyOptions | Epic `ListDeviceProperties` / `GetDeviceProperties` |
-| Write | Epic `SetDeviceProperty` |
+| Place | Epic `LevelToolset.AddToSceneFromAsset` (`assetPath` from `ListDeviceAssets`) |
+| Read ToyOptions | Epic `ListClassicDeviceOptions` (Verse device: `ObjectToolset.GetProperties` on `Script`) |
+| Write | Epic `SetClassicDeviceOption` (Verse device: `ObjectToolset.SetProperties` `values` = `"{\"Script\": {…}}"`, JSON text) |
 | Event graph | Epic `ListEventBindings` / `AddEventBinding` / … |
 
 **Do not** use VerseDevice `@editable` tools for ToyOptions (e.g. granter item list).
 
-**Island Settings:** same Epic DeviceToolset path; load
+**Island Settings:** same Epic CreativeDeviceSubsystem path; load
 `skill_read_subskill("islandsettings", "session_setup")`.
 Rule: `MaxPlayers = N` requires **N Player Spawn Pads**.
 
@@ -73,7 +76,7 @@ Rule: `MaxPlayers = N` requires **N Player Spawn Pads**.
 | Job | Tool |
 |-----|------|
 | Learn API / events | `search_verse_digest(query="teleporter")` → `get_verse_api(name="teleporter_device")` |
-| Place in level | Epic `ValkyrieFortniteToolset.DeviceToolset` `ListDeviceAssets` → `PlaceDevice`; offline fallback: `search_assets(search="…", directory="/Game/Creative")` → `spawn_actor(asset_path="…_C")` |
+| Place in level | Epic `CreativeDeviceTools.CreativeDeviceSubsystem` `ListDeviceAssets` → `EditorToolset.LevelToolset.AddToSceneFromAsset`; offline fallback: `search_assets(search="…", directory="/Game/Creative")` → `spawn_actor(asset_path="…_C")` |
 
 **Props / Prefabs / full Creative catalog** (walls, Sets, Content Drawer map): not this
 file — `skill_read_subskill("leveldesign", "content_catalog")`. Device **API types** are
@@ -81,32 +84,33 @@ all listed via digests: `list_verse_types(digest="fortnite", kind="class", name_
 
 ## Place devices in the level (golden path)
 
-When the user says **place / add / put** triggers, granters, teleporters, spawn pads — **do it immediately** with defaults. Prefer Epic DeviceToolset:
+When the user says **place / add / put** triggers, granters, teleporters, spawn pads — **do it immediately** with defaults. Prefer Epic CreativeDeviceSubsystem:
 
 ```
-unreal__describe_toolset({ "toolset_name": "ValkyrieFortniteToolset.DeviceToolset" })
+unreal__describe_toolsets({ "toolset_names": ["CreativeDeviceTools.CreativeDeviceSubsystem"] })
 unreal__call_tool({
-  "toolset_name": "ValkyrieFortniteToolset.DeviceToolset",
+  "toolset_name": "CreativeDeviceTools.CreativeDeviceSubsystem",
   "tool_name": "ListDeviceAssets",
   "arguments": {}
 })
 unreal__call_tool({
-  "toolset_name": "ValkyrieFortniteToolset.DeviceToolset",
-  "tool_name": "PlaceDevice",
-  "arguments": { … }   # assetPath refPath + location/rotation XYZ — omit Scale
+  "toolset_name": "EditorToolset.LevelToolset",
+  "tool_name": "AddToSceneFromAsset",
+  "arguments": { "assetPath": "<assetPath>", "name": "Hub_Granter_1", "xform": { "translation": {…}, "rotation": {…} } }   # XYZ — omit Scale
 })
+# check ObjectToolset.GetClass({"instance": <actor ref>}) is the device, not FortStaticMeshActor (epic_mcp: Placing devices)
 ```
 
 Props-only fallback (not Creative ToyOptions): `search_assets` under `/Game/Creative` → spawn only `BlueprintGeneratedClass` `_C` paths (`spawn_actor(asset_path="…_C", label=…, folder=…)`). Skip mesh / BakeData / HLOD hits. Never `spawn_actor(actor_class="*_device")`.
 Use separate `set_actor_label` / `set_actor_folder` only when renaming an existing actor.
 Nested folders by area/system (`Hub/Spawners`, `Hub/Teleporters`, `Area1/Combat`).
 
-**Granters:** Epic `ListDeviceAssets` → pick the Item Granter asset → `PlaceDevice` → `SetDeviceProperty` per option. Offline fallback: `search_assets(search="Item_Granter", directory="/Game/Creative")` → `spawn_actor(asset_path="…BP_Creative_Item_Granter…_C", …)` (full `_C` suffix from the search hit).
+**Granters:** Epic `ListDeviceAssets` → pick the Item Granter asset → `AddToSceneFromAsset` → `SetClassicDeviceOption` per option. Offline fallback: `search_assets(search="Item_Granter", directory="/Game/Creative")` → `spawn_actor(asset_path="…BP_Creative_Item_Granter…_C", …)` (full `_C` suffix from the search hit).
 
 **Granter driven from Verse:** `GrantItem(Agent)` grants the current item;
 `CycleToRandomItem(Agent)` / `CycleToNextItem(Agent)` only **select** the next
 item unless the granter's **Grant on Cycle** option is on — set it with
-`SetDeviceProperty` on every granter Verse cycles, or nothing is granted.
+`SetClassicDeviceOption` on every granter Verse cycles, or nothing is granted.
 Random loadouts: one granter per slot (several items each, Grant on Cycle on),
 cycled once each from the Verse handler.
 
@@ -114,11 +118,11 @@ cycled once each from the Verse handler.
 
 ```
 search_verse_digest(query="teleporter")   # optional — confirms teleporter_device API
-unreal__describe_toolset(toolset_name="ValkyrieFortniteToolset.DeviceToolset")   # exact argument names — never invent them
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="ListDeviceAssets", arguments={})
+unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # exact argument names — never invent them
+unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListDeviceAssets", arguments={})
 # → Creative Teleporter device asset (not Athena B_Teleporter gadgets)
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="PlaceDevice",       arguments={…})  # ONE call, wait
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="SetClassicDeviceOption", arguments={…})  # after ListClassicDeviceOptions; one option per call
+unreal__call_tool(toolset_name="EditorToolset.LevelToolset", tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
+unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="SetClassicDeviceOption", arguments={…})  # after ListClassicDeviceOptions; one option per call
 save_current_level()
 ```
 
@@ -137,11 +141,11 @@ Verse). **Never** Speakers, prop “horn” meshes, or Scene Graph `sound_compon
 as the primary path.
 
 ```
-unreal__describe_toolset(toolset_name="ValkyrieFortniteToolset.DeviceToolset")   # exact argument names — never invent them
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="ListDeviceAssets", arguments={})
+unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # exact argument names — never invent them
+unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListDeviceAssets", arguments={})
 # pick the Creative Audio Player device (not a prop kit / Speakers)
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="PlaceDevice",       arguments={…})  # ONE call, wait
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="SetClassicDeviceOption", arguments={…})  # sound / play options, one at a time
+unreal__call_tool(toolset_name="EditorToolset.LevelToolset", tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
+unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="SetClassicDeviceOption", arguments={…})  # sound / play options, one at a time
 # wire to Verse ONE field per turn (workspace_compile_verse must have succeeded first):
 wire_verse_device_ref(actor_path="<VerseDevice>", field="HordeHornAudio", target_path="<AudioLabel>")
 save_current_level()   # once, at the end of the batch
@@ -156,7 +160,7 @@ Never `spawn_actor(actor_class="audio_player_device")`.
 
 Verse type `gameplay_camera_first_person_device`. Place it like any other
 Creative device: `ListDeviceAssets` → pick the **First Person Camera** asset →
-`PlaceDevice` (location/rotation only — **never scale**). Never
+`AddToSceneFromAsset` (location/rotation only — **never scale**). Never
 `spawn_actor(actor_class="gameplay_camera_first_person_device")`.
 
 Punch / unarmed melee is **not** a device and **not** a custom montage. Grant
@@ -164,7 +168,7 @@ Punch / unarmed melee is **not** a device and **not** a custom montage. Grant
 
 ### Player Movement Device caps
 
-ToyOptions via `GetDeviceProperties` / `SetDeviceProperty` — **never scale**
+ToyOptions via `ListClassicDeviceOptions` / `SetClassicDeviceOption` — **never scale**
 the device. New maxima (values above the old caps are at-own-risk):
 
 | ToyOption | Old cap | older-build max |

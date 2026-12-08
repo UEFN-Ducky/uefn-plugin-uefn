@@ -39,7 +39,7 @@ CanvasPanel Root_Canvas
 ```
 
 Each cell gets a `color` field (`Cell_0_0_Color`) bound to its Image's `ColorAndOpacity`.
-Generate the fields and bindings for all cells in one `execute_tool_script`, not a call per
+Generate the fields and bindings for all cells in one Epic `execute_python` script (`await call_tool`), not a call per
 cell. Smaller boards hide unused cells with `IsCellVisible` fields.
 Line clear / score: a Widget Animation (`umg_animations`), e.g. a row flash.
 

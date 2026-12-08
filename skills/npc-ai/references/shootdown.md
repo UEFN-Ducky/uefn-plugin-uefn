@@ -14,7 +14,7 @@ Source: `enemy_projectile_shootdown.verse` + helpers in `enemy_combat_helpers.ve
 
 ```verse
 using { /Fortnite.com/Devices }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module, kept: positions come from fort_character.GetTransform() (verse spatial_math_migration)
 using { /Verse.org/Input }
 using { /Fortnite.com/Input }                   # Character.RangedWeaponMapping
 using { /Verse.org/Simulation }

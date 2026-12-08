@@ -15,7 +15,7 @@ metadata:
 | Empty Verse editables / STOP true / `readable: false` | Confirm `@editable` in the `.verse`. `workspace_compile_verse` once, wait, `get_verse_editables` on **this same device**, wire once. Still not readable: `reload_listener` once, then stop. Never ask the user to Build Verse or paste T3D. `skill_read_subskill("uefn", "verse_editable_internals")` |
 | `workspace_compile_verse` → `[WinError 10054]` | Build **started**. Wait minutes; poll `list_verse_types`. Never retry. |
 | `Script error 9002: Unable to import resolve` / `9000: previous link task did not complete successfully` | Digest deadlock. Comment out problem Verse → rebuild → confirm digest fresh → uncomment → rebuild. Never patch the digest. |
-| Epic `ValkyrieToolset.EntityToolset` add-component returns `VERSE_DEAD_*` / `/Engine/Transient` | Stale class after VM relink. `reload_listener` → destroy + recreate the entity via EntityToolset → attach again. |
+| Epic `EntityEditor.SceneGraphEditorSubsystem` add-component returns `VERSE_DEAD_*` / `/Engine/Transient` | Stale class after VM relink. `reload_listener` → destroy + recreate the entity via SceneGraphEditorSubsystem → attach again. |
 | Tools hang after `reload_listener` | Stay on `workspace_*` / `ducky_get_status`. Do not hammer. **Never restart UEFN.** |
 | UEFN Save/Yes popup; Epic MCP / `execute_python` hang | Call **`dismiss_uefn_modal`** (Ducky host). Do not retry Python or `unreal__*` — the Slate thread is blocked. |
 | Partial wires after a crash | `inspect_verse_device` → list empty vs set → wire remaining fields **one at a time** |

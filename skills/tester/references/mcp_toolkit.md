@@ -18,7 +18,7 @@ You have these tools **every turn** on the Tester profile (not keyword-gated).
 | `tester_list_devices` | Device outliner — one call returns `live` graph, `workspace` nodes, `audit`, `uefn_online`, `listener_online`, `error`. UEFN MCP first, listener second, Verse sources last. Call once per turn; if `live` is null do not re-call or `reload_listener`. |
 | `device_graph_snapshot` | Raw nodes + edges JSON (same ladder inside). Use `tester_list_devices` unless you need the bare snapshot. |
 | `device_graph_audit` | Unwired refs, orphans, cycles, missing spawn pads |
-| `get_all_actors(label_filter=…)` / `inspect_verse_device` / Epic `GetDeviceProperties` | Deep-dive one device |
+| `get_all_actors(label_filter=…)` / `inspect_verse_device` / Epic `ListClassicDeviceOptions` | Deep-dive one device |
 
 ## Offline simulation (create + run)
 

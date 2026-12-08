@@ -1,10 +1,10 @@
 ---
-description: "Full Scene Graph builtin component catalog — mesh/asset vs plain, BasicShapes, lights (one per entity), KFM, interactable (no button_component), itemization components, project Verse class paths, hold interactions (OnStarted at hold start, completion in SucceededEvent, Cooldown with duration), entity damage"
+description: "Full Scene Graph builtin component catalog — mesh/asset vs plain, BasicShapes, lights (one per entity), KFM, interactable (no button_component), itemization components, project Verse class paths, hold interactions (OnStarted at hold start, completion in SucceededEvent, Cooldown with duration), entity damage, skeletal meshes as mesh components (SK_X component, SK_X_asset asset, 3509), one entity per component (reparenting logs an error)"
 metadata:
   order: 3
   label: "Component catalog"
   default_enabled: false
-  load_condition: "Attaching or explaining entity components, mesh/light/sound/particle assets, interactables, hold to interact, long press, OnStarted (rolled back / runs too early), SucceededEvent, interaction cooldown, keyframed movement, or project Verse component class paths"
+  load_condition: "Attaching or explaining entity components, mesh/light/sound/particle assets, interactables, hold to interact, long press, OnStarted (rolled back / runs too early), SucceededEvent, interaction cooldown, keyframed movement, or project Verse component class paths, a skeletal mesh component, Script error 3509 on an SK_ name, Use Skeletal Meshes as Mesh Components, 'The component belongs to entity' log error"
 ---
 
 ## Scene Graph component catalog
@@ -13,10 +13,10 @@ Always probe the live build first:
 
 ```
 scene_graph_capabilities({})
-unreal__describe_toolset({"toolset_name": "ValkyrieToolset.EntityToolset"})   # component/class listing + AddComponent live here
+unreal__describe_toolsets({"toolset_names": ["EntityEditor.SceneGraphEditorSubsystem"]})   # component/class listing + AddComponent live here
 ```
 
-Kinds reported by the EntityToolset component listing:
+Kinds reported by the SceneGraphEditorSubsystem component listing:
 
 | Kind | Meaning |
 |------|---------|
@@ -61,9 +61,12 @@ Interactable.CanceledEvent.Subscribe(OnHoldCanceled)     # stop the VFX
 
 #### Other component changes
 
-- **Adding a component that already belongs to another entity logs a warning** (an
-  error in a future release). Call `Component.RemoveFromEntity()` first, or construct a new
-  component — never share one instance between entities.
+- **A component belongs to the entity it was created for.** Adding it to another entity, or
+  moving it between entities (`MyEntity.AddComponents(array{MyComponent})` on a component
+  made with `my_component{Entity := OtherEntity}`), now logs
+  `LogEntity: Error: The component(…) belongs to entity(…)` and will **fail** in a later
+  release. Construct a new component with `Entity :=` set to the entity you add it to — never
+  share or move one instance.
 - Component queries (`FindEntitiesWithComponent`, `FindDescendantComponents`,
   `FindComponents`) no longer miss components added/removed during lifetime functions
   (`OnAddedToScene`, `OnBeginSimulation`, …) — drop retry/Sleep-then-requery workarounds.
@@ -73,7 +76,13 @@ Interactable.CanceledEvent.Subscribe(OnHoldCanceled)     # stop the VFX
 - `SetPresentableToPlayers` behaves consistently across entities with the same component.
 - Socket-attached objects (weapons) no longer twitch on clients.
 - Built-in Fortnite damage now hits Scene Graph entities (health pipeline — verse
-  `sys_health_pipeline`).
+  `sys_health_pipeline`, publishable; pools are set in code, not Details).
+- **Skeletal meshes as mesh components:** Project Settings → Verse → *Use Skeletal Meshes as
+  Mesh Components* (on for new projects; once on it can't be turned off). A skeletal mesh
+  asset `SK_Hero` then generates a **mesh component** class named `SK_Hero`, and the asset
+  itself is renamed `SK_Hero_asset` in Verse. Code that meant the asset fails with **Script
+  error 3509** until you add `_asset` (`SK_Hero` → `SK_Hero_asset`). Read both names in the
+  Assets digest (`list_verse_types(digest="assets", name_filter="SK_")`).
 - **Handles:** `entity_handle` (`GetEntity[]`), `component_handle(t)` (`GetComponent[]`),
   `mesh_part_handle`; overlap/sweep hits carry `SourceMeshHandle` / `TargetMeshHandle`.
   `mesh_component.CanAffectNavigation` (server-only). Recipe: `movement_transforms` →
@@ -138,7 +147,7 @@ subclass — `Ent.AddComponents(array{sphere{Entity := Ent}})`.
 
 | Alias | Role |
 |-------|------|
-| `camera_component` | Scene Graph camera — `<abstract>`, place `perspective_` / `orthographic_` / `physical_camera_component` or `camera_director_component`. **Experimental.** `Director.AddCamera[Cam, Priority]` IS `<decides>` (brackets); `Cam.CameraModifiers.AddModifier(Mod, 0)` is NOT (parens). Angles in radians (`FieldOfView`, not `FieldOfViewDegrees`); `GlobalModifierPosition`/`VisualModifierPosition` removed — use the director's `PreCameraModifiers` / `PostCameraModifiers` / `PresentationCameraModifiers`; user-written `camera_modifier`s run on the server; play-server known issue. Fortnite modifiers `fort_orbit_camera_modifier` / `fort_fixed_angle_` / `fort_fixed_point_` live in `/Fortnite.com/SceneGraphCameras`. Full tables: `skill_read_subskill("scenegraph", "cameras")`. **Transitions (working on older builds):** override `GetEnterTransition(SourceCamera)` / `GetExitTransition(DestinationCamera)` (both `<transacts><decides>`) on your `camera_component` subclass and return `camera_transition{Blend := camera_mode_blend_smoothstep{}, Duration := 0.5}`. Blends: `camera_mode_blend_pop{}` (instant **cut**), `_linear`, `_smoothstep`, `_smootherstep`, `_orbit{DrivingBlend := …}`. All `<concrete>`, all Experimental (blocks publishing). |
+| `camera_component` | Scene Graph camera — `<abstract>`, place `perspective_` / `orthographic_` / `physical_camera_component` or `camera_director_component`. Out of Experimental (publishable). `Director.AddCamera[Cam, Priority]` IS `<decides>` (brackets); `Cam.CameraModifiers.AddModifier(Mod)` is NOT (parens; no position argument). Angles in radians (`FieldOfView`, not `FieldOfViewDegrees`); `GlobalModifierPosition`/`VisualModifierPosition` removed — use the director's `PreCameraModifiers` / `PostCameraModifiers` / `PresentationCameraModifiers`; user-written modifiers implement `modifier(camera_state)` (not a `camera_modifier` subclass) and run on the server; play-server known issue; `FarClippingPlaneDistance` is gone and `NearClippingPlaneDistance` is an option. Fortnite modifier pieces (attach, boom arm, offset, collision push, set, framing, field of view) live in `/Fortnite.com/SceneGraphCameras`; the orbit / fixed angle / fixed point and dampen modifiers no longer exist. Full tables: `skill_read_subskill("scenegraph", "cameras")`. **Transitions (working on older builds):** override `GetEnterTransition(SourceCamera)` / `GetExitTransition(DestinationCamera)` (both `<transacts><decides>`) on your `camera_component` subclass and return `camera_transition{Blend := camera_mode_blend_smoothstep{}, Duration := 0.5}`. Blends: `camera_mode_blend_pop{}` (instant **cut**), `_linear`, `_smoothstep`, `_smootherstep`, `_orbit{DrivingBlend := …}`. All `<concrete>`. |
 | `interactable_component` | Player interaction surface (not a UI button). `StartedEvent` / `SucceededEvent` / `CanceledEvent`; override `OnStarted` (`<protected>`, `<transacts><decides>`) for custom start behavior |
 | `basic_interactable_component` | Composable interactable: `Cooldown`, `CooldownPerAgent`, `SuccessLimit`, `InteractableDuration`, `Succeed[Agent]`, `Cancel[Agent]`. `OnStarted` at hold **start** — completion logic in `SucceededEvent` (see above) |
 | `possessable_component` | Possession |
@@ -186,19 +195,19 @@ Custom `*_component` classes appear only **after** Verse compiles. Writing one:
 `verse_authoring` (lifecycle, stopping work in `OnEndSimulation`, interfaces for
 behaviour several components share).
 
-Resolution order in EntityToolset `AddComponent`:
+Resolution order in SceneGraphEditorSubsystem `AddComponent`:
 
 1. Builtin alias (`mesh_component`, …)
-2. Short Verse class name (when listed by the EntityToolset component listing (`unreal__describe_toolset` for the exact tool name))
+2. Short Verse class name (when listed by the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name))
 3. Full object path — often:  
    `/<Project>/_Verse.Verse-<Module>-<class_name>`  
    Example: `/catland/_Verse.Verse-SolarOrbits-constant_rotation_component`
 
-If short name fails, call the EntityToolset component listing (`unreal__describe_toolset` for the exact tool name) (and `reload_listener`
+If short name fails, call the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name) (and `reload_listener`
 if the list is stale after a Verse relink) — do not invent paths and do not
 walk `ObjectIterator` via `execute_python` (freezes the editor).
 
-After EntityToolset `AddComponent`, check `class_path`. A `VERSE_DEAD_*` class under
+After SceneGraphEditorSubsystem `AddComponent`, check `class_path`. A `VERSE_DEAD_*` class under
 `/Engine/Transient` is a stale VM class: `reload_listener` → destroy and
 recreate the entity → attach again. Details:
 `skill_read_subskill("uefn", "verse_build_lifecycle")`.
@@ -209,13 +218,14 @@ recreate the entity → attach again. Details:
 
 ```
 unreal__call_tool({
-  "toolset_name": "ValkyrieToolset.EntityToolset",
+  "toolset_name": "EntityEditor.SceneGraphEditorSubsystem",
   "tool_name": "AddComponent",
-  "arguments": {"entity": "Body_Earth", "component_class": "mesh_component", "asset_path": "/MyProject/Meshes/SM_Body_Earth"}
+  "arguments": {"entity": "Body_Earth", "componentClass": "<SM_Body_Earth's asset_generated mesh class from ListComponentClasses>"}
 })
 # a mesh with no transform_component is not positioned at all
-unreal__call_tool({"toolset_name": "ValkyrieToolset.EntityToolset", "tool_name": "AddComponent", "arguments": {"entity": "Pivot_Earth", "component_class": "transform_component"}})
-# argument names: read them from unreal__describe_toolset first — never invent them
+unreal__call_tool({"toolset_name": "EntityEditor.SceneGraphEditorSubsystem", "tool_name": "AddComponent", "arguments": {"entity": "Pivot_Earth", "componentClass": "transform_component"}})
+# argument names: read them from unreal__describe_toolsets first — never invent them
+# component fields: EditorToolset.ObjectToolset ListProperties / SetProperties on the returned component
 ```
 
 Put FBX axis offsets on a **child** mesh entity (`SetLocalTransform`); keep the

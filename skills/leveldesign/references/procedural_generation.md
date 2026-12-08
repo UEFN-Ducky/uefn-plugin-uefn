@@ -24,9 +24,9 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
   skill names one) and edit the copy. Author from scratch only when nothing is close.
 - **Reusable PCG tools:** save a graph (plus its parameters) as an asset in the project
   and reuse it across islands — one graph, many instances with different params/seeds.
-- **Graph editing IS exposed** through Epic MCP `PCGToolset.PCGToolset` (30 tools),
+- **Graph editing IS exposed** through Epic MCP `PCGToolset.PCGToolset` (32 tools),
   called with `unreal__call_tool("PCGToolset.PCGToolset", "<tool>", {...})`. Read the
-  argument names from `unreal__describe_toolset` once; don't guess them.
+  argument names from `unreal__describe_toolsets` once; don't guess them.
 - **Epic's PCG agent skills ship in the editor.** Before any PCG work:
   `unreal__call_tool("ToolsetRegistry.AgentSkillToolset", "GetSkills", {"skillPaths": [
   "/PCGToolset/Skills/Skill_PCGGraphGeneration.Skill_PCGGraphGeneration_C"]})` and follow it.
@@ -59,7 +59,7 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
    **Attribute names:** set `OutputAttributeName`; downstream `InputSource` = `PCGBegin(name)PCGEnd`
    (an unnamed output is `None`).
 3. **Place + run:** `SpawnGraphInstance{graph, name, transform (scale {25,25,10} default), jsonParams}`.
-   Use the **returned** actor ref (its name gets a random suffix). Then `ExecuteGraphInstance{pCGVolume}`:
+   Use the **returned** actor ref (its name gets a random suffix). Then `ExecuteGraphInstance{executionSource}` with that ref:
    `[]` means success. A seed is a node param (`samplingSeed`, `seed`) unless you exposed it with SetGraphParams;
    only exposed params can be set with `SetGraphInstanceParams`.
 4. **Inspect / fix:** `GetGraphStructure`, `GetNodeInfo`, `GetNodeDataView` (points a
@@ -76,15 +76,15 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
    viewport. Use it only when the user is at the editor and asked to draw; otherwise build splines with
    `Create_Spline_Shape` / `Create_Spline_line` primitives.
 6. **One-shot spatial graph:** `PCGToolset.PCGSpatialToolset.RunPCGInstantGraph` —
-   call it **directly**, not from `execute_tool_script`.
+   call it **directly**, not from an `execute_python` script.
    Instant graphs are `/PCGPrimitives/Instants/Instant_*` (`Input_*` are helpers). Read one with
    `GetGraphStructure`, then call `RunPCGInstantGraph(graph, {Param: Value})`. Chain them one after another.
    **Ask the user before any delete operation.**
 
 Rules: say the seed in your summary. Use counts as feedback (ExecuteGraphInstance messages + GetNodeDataView
 counts); Epic says take no screenshot loop unless asked. Take one screenshot at the end. Build the whole graph in one
-`editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script` (tool names fully qualified,
-`PCGToolset.PCGToolset.AddSubgraphNode`; args as `json.dumps`). Call `CreateGraph` directly first.
+`editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python` (`await call_tool("PCGToolset.PCGToolset.AddSubgraphNode", …)`,
+full tool names, keyword args; `jsonParams` as `json.dumps`). Call `CreateGraph` directly first.
 One graph per session unless asked; a graph needs ≥1 Spawn node to show anything.
 Cleanup: `EditorToolset.LevelToolset.RemoveFromScene{actor: volume}` removes its spawned instances too;
 `EditorToolset.AssetToolset.Delete{path}` removes the graph.
@@ -112,12 +112,12 @@ with `check_area_clear` / `snap_actor_to_ground` / folders. Five or more actors 
 B2's batch script instead.
 
 **B2 — Large (cities, forests, thousands of props):** compute every position offline
-into a plan file (seeded), then place it with **one Epic `execute_tool_script` per
-batch of ~500–800 actors** (thousands of actors in a handful of batches). The script
-tools read files only under `%LOCALAPPDATA%/UnrealEditorFortnite/Saved/`, so stage the
-plan there. Greybox alternatives: `blockout_layout` / `area_create` / `pcg_generate` /
+into a plan file (seeded), then place it with **one Epic `PythonScriptingTools.execute_python`
+script per batch of ~500–800 actors** (thousands of actors in a handful of batches; `await
+asyncio.sleep(0)` inside the loop). The script reads the plan with plain Python; stage it
+outside the project, e.g. under `%LOCALAPPDATA%/UnrealEditorFortnite/Saved/`. Greybox alternatives: `blockout_layout` / `area_create` / `pcg_generate` /
 `foliage_scatter` with Content Drawer `_C` `sources=` from `foliage_list_sources`
-(skip mesh / BakeData / HLOD hits). Never an `execute_python` spawn loop (freezes UEFN).
+(skip mesh / BakeData / HLOD hits). Never a listener `execute_python` / raw `unreal` spawn loop (freezes UEFN).
 Cities, towns, villages, colonies, bases, ruins (any theme): `urban_procedural_city`.
 
 Non-negotiables:

@@ -40,13 +40,13 @@ empty — `islandsettings` `recipes`).
 
 ## Author the prefab
 
-1. `ValkyrieToolset.PrefabToolset` `CreatePrefab` `{"folderPath": "Prefabs",
+1. `EntityEditor.SceneGraphEditorSubsystem` `CreatePrefab` `{"folderPath": "Prefabs",
    "assetName": "Lantern", "parentClass": {"refPath":
    "/Armory/_Verse/VNI/ArmoryRuntime.held_item_template"}}`. Verified: the
    new prefab already has `item_component`, the pickup, description, icon,
    rarity, `torch_mesh`, `fort_item_owner_pose_modifier_component` and
    `fort_held_item_component` on its `rootEntity` — nothing to add.
-2. Swap the mesh and set icon / text with EntityToolset on that `rootEntity`
+2. Swap the mesh and set icon / text with SceneGraphEditorSubsystem on that `rootEntity`
    (`RemoveComponent` `torch_mesh` → `AddComponent` your mesh class; pivot/axis
    fixes on a child mesh entity, `movement_transforms`). Text, icon, rarity:
    same calls as `custom_items` **Build it over MCP**. Keep `item_component`

@@ -29,8 +29,8 @@ Detect physics props entering/exiting:
 
 Device bindings: **On Physics Enter** / **On Physics Exit** (payload: Creative Prop).
 
-Volume / trigger / barrier **size** is a Details property (`Width` / `Height` /
-`Depth` / zone) via `SetDeviceProperty` — **never actor Scale** (breaks Fortnite
+Volume / trigger / barrier **size** is a device option (`Width` / `Height` /
+`Depth` / zone) via `SetClassicDeviceOption` — **never actor Scale** (breaks Fortnite
 devices). Location and rotation are fine.
 
 Verse listenables on `volume_device`: `PropEnterEvent` / `PropExitEvent`
@@ -64,5 +64,5 @@ thread; props will not collide correctly.
 - Place devices via `search_assets` under `/Game/Creative` (not `/Fortnite` gallery).
 - Prefer `label` + `folder` on `spawn_actor` (same tick). Separate `set_actor_label` /
   `set_actor_folder` only when renaming an existing actor.
-- Creative device fields: Epic `DeviceToolset` `GetDeviceProperties` / `SetDeviceProperty`.
+- Creative device fields: Epic `CreativeDeviceSubsystem` `ListClassicDeviceOptions` / `SetClassicDeviceOption`.
 - Event array binds in Details (Functions ← Events) when not using Verse.

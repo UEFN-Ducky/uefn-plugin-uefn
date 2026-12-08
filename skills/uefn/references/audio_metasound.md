@@ -12,7 +12,7 @@ metadata:
 Tested live in UEFN (claudeduckytest, Nov 1 2026). Results per step are marked
 **tested** / **fails** below. Toolsets: `EditorToolset.SoundWaveToolset` (1 tool) and
 `MetaSoundToolset.MetaSoundAuthoringToolset` (8 tools) — `epic_toolsets`. Call
-`unreal__describe_toolset` first; one mutating `unreal__call_tool` per turn.
+`unreal__describe_toolsets` first; one mutating `unreal__call_tool` per turn.
 
 **Play sounds with the Creative Audio Player device** (`creative_devices`), never Speakers
 or prop meshes. MetaSound is only how you make or tune the sound asset.
@@ -81,9 +81,9 @@ Not tested: the island had no writable MetaSound (all 5 listed are read-only bui
 ## 4. Play it
 
 - **Audio Player device** (classic Creative device): place it with
-  `ValkyrieFortniteToolset.DeviceToolset.PlaceDevice`, then `ListClassicDeviceOptions` →
+  `EditorToolset.LevelToolset.AddToSceneFromAsset` (`epic_mcp`: Placing devices), then `ListClassicDeviceOptions` →
   `SetClassicDeviceOption` (sound asset, looping, volume, who hears it), one option per call. Not
-  `SetDeviceProperty`: that only takes a Verse `creative_device`. Recipe: `creative_devices`.
+  `ObjectToolset.SetProperties`: that is for a Verse `creative_device`'s `Script` settings. Recipe: `creative_devices`.
 - **Verse:** `@editable Music:audio_player_device = audio_player_device{}` then
   `Music.Play()` / `Music.Stop()`; `Play(Agent)` / `Stop(Agent)` only with *Heard by Instigator*;
   `Register(Agent)` / `Unregister` / `UnregisterAll` for registered-player hearing;

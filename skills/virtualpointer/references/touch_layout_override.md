@@ -27,7 +27,7 @@ Virtual Pointer input — that is the rest of this skill.
    Another HUD Controller with another widget = another layout; enable the one you want
    (e.g. per game mode). No active override → the default Fortnite layout.
 
-Properties (read live from the class with `ObjectTools.list_properties`; set them
+Properties (read live from the class with `EditorToolset.ObjectToolset.ListProperties`; set them
 with `set_widget_property`):
 
 | Property | Default | Meaning |

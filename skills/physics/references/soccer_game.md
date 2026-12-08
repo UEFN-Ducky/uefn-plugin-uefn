@@ -70,7 +70,7 @@ two HUD messages, ball `creative_prop`.
 ```verse
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated; kept for creative_prop.TeleportTo (new overload planned for UEFN 45)
 
 game_manager := class(creative_device):
     @editable TeamAGoal:volume_device = volume_device{}

@@ -114,7 +114,7 @@ Masterplan phase order; each phase ends playable and saved.
    Epic `import_file`'s 90° turn, complex-as-simple collision on walkable/drivable meshes,
    convex hulls on props). Tiles baked in the anchor frame are placed at the anchor, yaw 0, scale 1.
 2. **Centre first** — main space + landmark + first blocks at the art bar.
-3. **Structures + dressing** — one `execute_tool_script` per batch of ~500–800 instances read
+3. **Structures + dressing** — one Epic `execute_python` script (`await call_tool`) per batch of ~500–800 instances read
    from the plan; labels `<Name>_<idx>_<kit>`; Outliner folders
    `Generated/<Name>_<seed>/<District>/<cat>`. Ground snap: 5 downward traces, take the
    median, and compare with the plan's Z (a trace under a bridge or deck hits the deck).

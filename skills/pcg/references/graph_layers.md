@@ -75,7 +75,7 @@ z ±100000). A Polygon2D as Bounding Shape on a sampler returns 0 points in UEFN
 
 ## Build it by tool (UEFN 43, Epic PCGToolset)
 
-1. `unreal__describe_toolset("PCGToolset.PCGToolset")` once: read the argument names, never guess.
+1. `unreal__describe_toolsets(toolset_names=["PCGToolset.PCGToolset"])` once: read the argument names, never guess.
 2. Tag the road actors (`<net>_roads`; the City network uses `CityRoads`).
 3. `CreateGraph{name, path: <content_root>/WorldGen/PCG}`. The default `/Game/PCG` fails.
 4. `AddNode` per node **in plan order** with all its settings in `jsonParams` (a JSON string, camelCase keys),
@@ -84,7 +84,7 @@ z ±100000). A Polygon2D as Bounding Shape on a sampler returns 0 points in UEFN
 5. `SetGraphParams` for the plan's params and wire each through a Get Graph Parameter node.
 6. `SpawnGraphInstance{graph, name, transform: plan volume, jsonParams}` → use the returned actor ref →
    `ExecuteGraphInstance` (`[]` = success). Read counts with GetNodeDataView; report warnings, don't auto-fix.
-7. Build the whole graph in one `ProgrammaticToolset.execute_tool_script` (5+ calls). Never touch the terrain.
+7. Build the whole graph in one Epic `PythonScriptingTools.execute_python` script of `await call_tool(…)` (5+ calls). Never touch the terrain.
 
 ## UEFN 43 traps (tested)
 

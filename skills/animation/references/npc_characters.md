@@ -32,7 +32,7 @@ imported mesh + Idle/Walk (+ react clips)
   → verse_template_apply("npc_core") then customize behaviors next to duplicated clips
   → workspace_compile_verse
   → create_npc_character_definition + set_npc_definition_behavior
-  → Epic PlaceDevice Character Spawner
+  → Epic ListDeviceAssets + AddToSceneFromAsset Character Spawner
   → set_npc_spawner_definition
   → wire_verse_device_ref on the spawn controller
 ```
@@ -184,9 +184,11 @@ once per material, or `duplicate_asset` a finished def then
 
 ## 7. Place + assign the spawner — tool, not Details
 
-1. Epic `unreal__call_tool` → `ValkyrieFortniteToolset.DeviceToolset` → `PlaceDevice`
-   (Character Spawner / `npc_spawner_device`). Label + folder in that call
-   (e.g. `Cat Spawner 01` in `NPCs/Cats`). One device per definition.
+1. Epic `unreal__call_tool` → `CreativeDeviceTools.CreativeDeviceSubsystem` `ListDeviceAssets`
+   (Character Spawner / `npc_spawner_device`) → `EditorToolset.LevelToolset`
+   `AddToSceneFromAsset` with that asset path, named in that call (e.g. `Cat Spawner 01`).
+   If `ObjectToolset.GetClass` says `FortStaticMeshActor`, delete it
+   and place the `…_C` class with `AddToSceneFromClass`. One device per definition.
 2. **Immediately:**
 
 ```

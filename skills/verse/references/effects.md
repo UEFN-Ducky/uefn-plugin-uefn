@@ -91,8 +91,8 @@ my_device := class(creative_device):
     var Rows : []int = BuildRows()           # E3582 — divergent call
     var Rows : []int = array{}               # OK; fill in OnBegin
     Origin : vector3 = vector3{Forward := 0.0, Left := 0.0, Up := 0.0}   # archetype OK
-    # /Verse.org/SpatialMath vector3 is Forward/Left/Up. The X/Y/Z vector3 lives in
-    # /UnrealEngine.com/Temporary/SpatialMath — never mix the field names with the import.
+    # /Verse.org/SpatialMath vector3 is Forward/Left/Up. The X/Y/Z vector3 lives in the
+    # deprecated /UnrealEngine.com/Temporary/SpatialMath — never mix the field names with the import.
 ```
 
 Only literals, archetypes (`array{}`, `map{}`, `option{}`, `vector3{…}`, `foo{}`)

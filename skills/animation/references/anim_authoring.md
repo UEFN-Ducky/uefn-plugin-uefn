@@ -28,10 +28,11 @@ it: `skill_read_subskill("animation", "runtime_playback")`. Player body clips:
 ## Route 1 — Control Rig in a Level Sequence, then bake
 
 Authoring the rig was editor UI only on older builds. Epic MCP's
-`animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools` keys controls
-(`find_or_create_track`, `get_controls_info`, `set_transform` / `set_float` / `set_rotator`,
-`key_controls`, `key_controls_at_frames`, `load_anim_into_rig`, `bake_to_control_rig`) and
-`animation_toolset.toolsets.import_export.SequencerImportExportTools.export_anim_sequence`
+`ControlRigEditor.ControlRigSequencerEditorLibrary` keys controls
+(`FindOrCreateControlRigTrackFromReference`, `GetControlRigControls`, `SetLocalControlRigTransform` /
+`SetLocalControlRigFloat` / `SetLocalControlRigRotator`, `KeyControls`, `KeyControlsAtFrames`,
+`LoadAnimSequenceIntoControlRigSectionWithRange`, `BakeToControlRigFromReference`) and
+`SequencerScriptingEditor.SequencerToolsFunctionLibrary.ExportAnimSequence`
 bakes the result (needs an AnimSequence with a Skeleton and a bounded playback range), so an
 agent can author the whole clip (uefn `epic_toolsets`; `sequencer_cinematics` § Sequencer
 through Epic MCP).
@@ -142,7 +143,7 @@ bones). Verify exact signatures via `search_verse_digest` / `get_verse_api`:
 ```verse
 using { /Fortnite.com/Devices/CreativeAnimation }
 using { /Fortnite.com/Devices/CreativeAnimation/InterpolationTypes }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module; keyframe_delta now also has DeltaTransform (/Verse.org/SpatialMath), unverified here
 
 if (AC := MyProp.GetAnimationController[]):
     Keyframes : []keyframe_delta = array:

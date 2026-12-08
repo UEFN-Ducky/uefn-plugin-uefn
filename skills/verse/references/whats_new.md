@@ -1,10 +1,10 @@
 ---
-description: "What is new or changed in Verse, and the names that do not exist — first verse_digest_changes() for the installed build, then the rules agents get wrong: chat channels, Unarmed, marketplace, LLM NPCs, ability templates, held items, UMG event fields, text chat, subscribable events, quests (Progression API), health and damage pipeline, clock / timer, Last[], has_tags, vehicle fuel, pointer input, loot pools, perception, camera modifier pieces, day sequence device"
+description: "What is new or changed in Verse, and the names that do not exist — first verse_digest_changes() for the installed build, then the rules agents get wrong: chat channels, Unarmed, marketplace, LLM NPCs, ability templates, held items, UMG event fields, text chat, subscribable events, quests (Progression API), health and damage pipeline, clock / timer, Last[], has_tags, vehicle fuel, pointer input, loot pools (AddOption / AddLootPool accessors), perception handles, camera modifier pieces (dampen modifiers and far clipping gone), day sequence device, SpatialMath migration (X/Y/Z → Forward/Left/Up), Map API, health pipeline publishable (pools in code, Participants), BitShiftLeft / BitShiftRight, first over a generator, skeletal mesh _asset rename, UI module clash, entity names, Scene Graph input and navigation"
 metadata:
   order: 2
   label: "What changed, and names that do not exist"
   default_enabled: false
-  load_condition: "What is new in Verse or UEFN, what changed after a Fortnite update, a name from a tutorial or an older island that no longer compiles, voice or text chat channels, punch / FPS melee, V-Bucks entitlements, talking LLM NPCs, ability templates, held items, UMG button/event fields, loot pools, perception, camera modifiers"
+  load_condition: "What is new in Verse or UEFN, what changed after a Fortnite update, a name from a tutorial or an older island that no longer compiles, voice or text chat channels, punch / FPS melee, V-Bucks entitlements, talking LLM NPCs, ability templates, held items, UMG button/event fields, loot pools, perception, camera modifiers, X/Y/Z vector3 or SpatialMath deprecation, minimap / map layers, SourceLootPools or Options not accessible, DetectedEntity type errors, FarClippingPlaneDistance or dampen modifier unknown, Contributors on health_adjustment_context, Script error 3509 on an SK_ mesh, 3588 on UI, 3502 on first, bit shifts"
 ---
 
 ## What changed, and names that do not exist
@@ -21,6 +21,17 @@ and this page is written by hand.
 
 Below: one rule per feature, with the page that has the code. Names marked "does not
 exist" were copied from Epic pages or guessed by agents and fail with E3506.
+
+### Spatial maths and maps
+
+- **SpatialMath**: new code imports `/Verse.org/SpatialMath` (`Forward`, `Left`, `Up`).
+  `/UnrealEngine.com/Temporary/SpatialMath` (`X`, `Y`, `Z`) is deprecated; Epic APIs take
+  both for now (`TeleportTo`, `Respawn(Transform)`, `SpawnProp`, `GetGlobalViewTransform`,
+  `keyframe_delta.DeltaTransform`), and the old module will warn on every use. Y → `Left`
+  is negated for positions and directions, never for scales. `vector2` / `vector2i` live in
+  `/UnrealEngine.com/Temporary/UI`. → `spatial_math_migration`
+- **Map API**: `/Fortnite.com/UI/Map` `map_layer` per `agent_group`, `AddMapLayer` on the
+  simulation entity, re-added every round. → `map_api`
 
 ### Chat, voice, text
 
@@ -42,7 +53,7 @@ exist" were copied from Epic pages or guessed by agents and fail with E3506.
 ### Items, weapons, abilities
 
 - **Punch / FPS melee** = grant `Unarmed_Creative_V1_Common{}` and place
-  `gameplay_camera_first_person_device` with Epic `PlaceDevice`. → scenegraph `itemization`
+  `gameplay_camera_first_person_device` with Epic `ListDeviceAssets` → `AddToSceneFromAsset`. → scenegraph `itemization`
 - **Ability templates**: `x := class(fort_template_ability):` (no type arguments),
   `Targets := array{…}` (`Any` → list `Neutral` etc.); `ability_context.Instigator` and
   projectile `GetInstigator[]` are `entity` (cast `agent[...]`); `Ability.Use(...)` is
@@ -54,7 +65,9 @@ exist" were copied from Epic pages or guessed by agents and fail with E3506.
   subclass of that template in Verse. → scenegraph `custom_weapons`, `custom_items`
 - **Loot pools**: weighted loot tables that return item entities (`weighted_loot_pool`,
   `SelectLoot[loot_context{…}]`, Fortnite's own `fort_loot_pool_chest`). Never an Item
-  Granter chain for random drops. → `sys_loot_pools`
+  Granter chain for random drops. `weighted_loot_pool.Options` and
+  `basic_lootable_component.SourceLootPools` are private: fill them with `AddOption` /
+  `AddLootPool` and read them with `GetOptions()` / `GetLootPools()`. → `sys_loot_pools`
 
 ### Events, quests, health, time
 
@@ -71,11 +84,14 @@ exist" were copied from Epic pages or guessed by agents and fail with E3506.
   `progress_objective` (`SetProgress`, `SetRequiredProgress`); `basic_quest` auto-completes
   and grants its `quest_reward`s; `fort_quest_collection` shows quests in the Fortnite quest
   UI. → `sys_quests`
-- **Health and damage pipeline**: `/UnrealEngine.com/HealthPipeline` (`health_component`,
-  `health_pool_entry`, `damage_event` / `healing_event` sent with `entity.SendUp`,
-  `health_adjustment_modifier`) and `/Fortnite.com/FortHealthPipeline`. Built-in weapon
-  damage hits Scene Graph entities. `AddModifier(Modifier)` takes the modifier only;
-  modifiers run in the order added. → `sys_health_pipeline`
+- **Health and damage pipeline** (out of Experimental, publishable):
+  `/UnrealEngine.com/HealthPipeline` (`health_component`, `health_pool_entry`,
+  `damage_event` / `healing_event` sent with `entity.SendUp`, `health_adjustment_modifier`)
+  and `/Fortnite.com/FortHealthPipeline`. Built-in weapon damage hits Scene Graph entities.
+  Pools are set **in code** (`AddHealthPool`, `GetHealthPools`, …), not in Details or
+  archetypes; `health_adjustment_context` contributors are now `Participants`.
+  `AddModifier(Modifier)` takes the modifier only; modifiers run in the order added.
+  → `sys_health_pipeline`
 - **Time**: the `clock` interface, global `SecondsSinceEpochClock`, the `playable` interface
   and `timer` (count up or down, `PlayRate`). → `sys_rounds_timers`, `sys_time_tracking`
 - **Day and night from Verse**: `day_sequence_device` (`DayNightCycleMode`,
@@ -83,6 +99,11 @@ exist" were copied from Epic pages or guessed by agents and fail with E3506.
 
 ### Language and modules
 
+- **Bit shifts**: `BitShiftLeft[Value, Count]` / `BitShiftRight[Value, Count]` — `<decides>`, so square
+  brackets (parentheses: error 3511); they fail on a negative count, and overflow is a runtime error. → `datatypes`
+- A `first(X : Xs) { X }` over a **generator alone** can now fail: it can't be the right side
+  of `set` or a map key (3502). Bind it first: `Value := first{…}`, then use `Value`.
+  → `compile_errors`
 - A field initializer may read a preceding `<final>` field (the offline LSP still flags it;
   the UEFN build accepts it); `Array.Last[]` / `Array.Last[N]`. → `classes`, `datatypes`
 - **Name clash (3588):** a local named `Last`, `Distance` (or another extension name) is
@@ -120,11 +141,24 @@ exist" were copied from Epic pages or guessed by agents and fail with E3506.
 
 ### Scene Graph
 
-- **Cameras** are built from small modifier pieces stacked in order (attach to entity, boom
-  arm, offset, collision push, dampen, set, framing). `fort_orbit_camera_modifier`,
-  `fort_fixed_angle_camera_modifier`, `fort_fixed_point_camera_modifier`, modifier
-  positions and `FieldOfViewDegrees` do not exist. Angles are radians. → scenegraph `cameras`
+- **Cameras** (out of Experimental) are built from small modifier pieces stacked in order
+  (attach to entity, boom arm, offset, collision push, set, framing; field of view is
+  Experimental). `fort_orbit_camera_modifier`, `fort_fixed_angle_camera_modifier`,
+  `fort_fixed_point_camera_modifier`, the dampen translation / rotation modifiers, modifier
+  positions, `FieldOfViewDegrees` and `FarClippingPlaneDistance` do not exist;
+  `NearClippingPlaneDistance` is an option (`option{10.0}`). Angles are radians. A
+  user-written modifier implements `modifier(camera_state)`. → scenegraph `cameras`
 - **Perception**: sight, hearing and touch as emitter + detector components with filtered
-  subscriptions. → scenegraph `perception`
-- Adding a component that already belongs to another entity logs a warning: remove it from
-  its entity first, or create a new one. → scenegraph `components`
+  subscriptions. Events carry **handles**: `DetectedEntity.GetEntity[]`,
+  `Emitter.GetComponent[]`, `Detector.GetCurrentSightData[Emitter]`. → scenegraph `perception`
+- **Skeletal meshes as mesh components** (on for new projects, can't be undone): the
+  component is named after the asset (`SK_Hero`), the asset becomes `SK_Hero_asset`; old
+  references fail with 3509 until you add `_asset`. → scenegraph `components`
+- A project module or folder named `UI` is ambiguous (3588) in files that use
+  `/Verse.org/SceneGraph`: qualify it with your project path. → `compile_errors`
+- Entity and prefab names should be Verse identifiers (`Door_01`, not `Door 01` /
+  `1stDoor` / `Door-A`). → scenegraph SKILL.md
+- Adding a component that already belongs to another entity logs an error (future: fails):
+  create a new one per entity. → scenegraph `components`
+- **Input on entities** and **navigation paths** (`FindPath`) are Experimental.
+  → scenegraph `input`, `navigation`

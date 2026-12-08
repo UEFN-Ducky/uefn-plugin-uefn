@@ -66,7 +66,7 @@ No angular impulse/torque on character in current digest.
 ## Reset a physics ball (soccer pattern)
 
 ```verse
-using { /UnrealEngine.com/Temporary/SpatialMath }   # TeleportTo takes the X/Y/Z vector3
+using { /UnrealEngine.com/Temporary/SpatialMath }   # creative_prop.TeleportTo takes the X/Y/Z vector3 (new overload planned for UEFN 45)
 
 ResetBall()<suspends> : void =
     HidePos := vector3{X := 880.0, Y := 4000.0, Z := 200.0}
@@ -85,7 +85,9 @@ body must be `{}` on the same line.
 take `(/Verse.org/SpatialMath:)vector3` (fields `Forward` / `Left` / `Up`), while
 `creative_prop.TeleportTo` takes `(/UnrealEngine.com/Temporary/SpatialMath:)vector3`
 (fields `X` / `Y` / `Z`). In a file that imports both, qualify the type the way the
-digest does or the build silently picks the wrong one.
+digest does or the build silently picks the wrong one. The X/Y/Z module is deprecated;
+`creative_prop.TeleportTo` only gets a `/Verse.org/SpatialMath` overload in UEFN 45, so this
+example stays on it until then (verse `spatial_math_migration`).
 
 Teleport positions are level-specific — measure in editor.
 

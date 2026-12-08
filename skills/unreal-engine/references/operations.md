@@ -24,7 +24,7 @@ Read when tools are missing, the port collides, the registry is stale, or you ne
 
 `bEnableToolSearch` on `UModelContextProtocolSettings` (default `true`):
 
-- `True`: `tools/list` returns only `list_toolsets`, `describe_toolset`, `call_tool`; toolset tools are dispatched server-side and the catalog never changes mid-session (warm prompt cache).
+- `True`: `tools/list` returns only `list_toolsets`, `describe_toolsets` (+ `describe_tools`; older builds: `describe_toolset`), `call_tool`; toolset tools are dispatched server-side and the catalog never changes mid-session (warm prompt cache).
 - `False`: every toolset tool is registered as a native MCP tool at startup (used by the hash-mapping commandlet).
 
 ```ini
@@ -47,7 +47,7 @@ The client connects to `unreal-mcp-proxy`; do not add a second direct connection
 With several editors running, confirm which one answers before changing anything.
 
 - Recent builds include instance metadata in the `initialize` result (and in `server/discover` on protocol `2026-07-28`) under `_meta["com.epicgames.unrealengine/instance"]`: `processId`, `engineVersion`, `engineBranch`, `engineChangelist`, `projectName`, `engineDirectory`, `projectDirectory`, `projectFile`. Compare `projectDirectory` / `engineDirectory` with the expected workspace.
-- That checks the port, not your session: a client with an older config can reach a different editor. If `execute_python` exists, run `import os; print(os.getpid())` once and compare with `processId`.
+- That checks the port, not your session: a client with an older config can reach a different editor. If `execute_python` exists, run `import os` then `os.getpid()` as the script's last expression once and compare with `processId`.
 - No metadata → find the process that owns the port and check its executable path.
 
 ## Troubleshooting matrix

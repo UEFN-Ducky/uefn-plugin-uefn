@@ -168,10 +168,12 @@ TeleportWithRetry(Agent : agent, Position : vector3)<suspends> : void =
 A teleport is for placing a player, never for moving one over time — players
 ride a keyframed platform (`runtime_pitfalls`).
 
-`fort_character` takes the `/UnrealEngine.com/Temporary/SpatialMath`
-`vector3` / `rotation`; Scene Graph entities take `/Verse.org/SpatialMath`. A file
-that imports both qualifies the shared names, or the call is ambiguous (3518):
-`(/UnrealEngine.com/Temporary/SpatialMath:)IdentityRotation()`.
+This example stays on the deprecated `/UnrealEngine.com/Temporary/SpatialMath`
+because it reads `fort_character.GetTransform()`, which has no new form in Epic's
+migration guide. `TeleportTo[Position, Rotation]` itself now also takes
+`/Verse.org/SpatialMath` types, and Scene Graph entities take only those. A file that
+imports both qualifies the shared names, or the call is ambiguous (3518):
+`(/UnrealEngine.com/Temporary/SpatialMath:)IdentityRotation()` (`spatial_math_migration`).
 
 ### No prop fallback
 

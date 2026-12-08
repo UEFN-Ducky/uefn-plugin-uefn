@@ -24,15 +24,15 @@ That **Fortnite** tree is a **UI gallery filter**, not a registry path. These al
 
 The hit's `path` is `{package}.{asset}` — append `_C` for the Content Drawer class.
 
-**5+ pieces (HARD):** ProgrammaticToolset `execute_tool_script` →
-`EditorToolset.LevelToolset.AddToSceneFromClass` with `actorType.refPath` = that `Package.Asset_C`,
+**5+ pieces (HARD):** one Epic `PythonScriptingTools.execute_python` script →
+`await call_tool("EditorToolset.LevelToolset.AddToSceneFromClass", …)` with `actorType.refPath` = that `Package.Asset_C`,
 then `LevelToolset.SetActorFolder` in the same script. Example house kit:
 `/Game/Creative/Sets/ArtDeco_Bank/BuildingPieces/AD_Bank_Floor.AD_Bank_Floor_C`.
 
-**Never** `AddToSceneFromAsset` on `/Game/Creative` (mesh or not) — that creates
+**Never** `AddToSceneFromAsset` on a `/Game/Creative` prop (mesh or not) — that creates
 `FortStaticMeshActor` and fails `AssetValidator_AssetReferenceRestrictions`. Leftover
 single props Epic cannot place: `spawn_actor(asset_path=…_C, label=…, folder=…)`.
-Devices: `PlaceDevice` only. Then `save_current_level`.
+Devices: `CreativeDeviceSubsystem.ListDeviceAssets` → `AddToSceneFromAsset`, then `ObjectToolset.GetClass` (a `FortStaticMeshActor` → delete, place the `…_C` with `AddToSceneFromClass`). Then `save_current_level`.
 
 ---
 
@@ -107,8 +107,8 @@ or Speakers as the gameplay horn. Recipe:
 
 | Layer | What it is | How to discover | How to place / use |
 |-------|------------|-----------------|--------------------|
-| **Blueprint in level** | Creative device actor | `search_assets(search="Teleporter", directory="/Game/Creative/Devices", limit=10)` or `directory="/Game/Creative"` | Epic `DeviceToolset` `PlaceDevice` first; leftover `spawn_actor(asset_path="…_C", label=…, folder=…)` then `GetDeviceProperties` / `SetDeviceProperty` |
-| **Audio Player** | Gameplay SFX / horns | `search_assets(search="Audio", directory="/Game/Creative", limit=15)` | Epic `PlaceDevice` first; leftover spawn `…_C` → wire `@editable audio_player_device` **one field per turn** |
+| **Blueprint in level** | Creative device actor | `search_assets(search="Teleporter", directory="/Game/Creative/Devices", limit=10)` or `directory="/Game/Creative"` | Epic `ListDeviceAssets` → `AddToSceneFromAsset` first; leftover `spawn_actor(asset_path="…_C", label=…, folder=…)` then `ListClassicDeviceOptions` / `SetClassicDeviceOption` |
+| **Audio Player** | Gameplay SFX / horns | `search_assets(search="Audio", directory="/Game/Creative", limit=15)` | Epic `ListDeviceAssets` → `AddToSceneFromAsset` first; leftover spawn `…_C` → wire `@editable audio_player_device` **one field per turn** |
 | **Verse API type** | `teleporter_device`, `button_device`, `audio_player_device`, … | Digests (below) | `@editable` typing / `get_verse_api` — **never** `spawn_actor(actor_class="teleporter_device")` |
 
 Device folders live under `/Game/Creative/Devices/<Name>/` (Button, Teleporter, CharacterSpawner, CaptureArea, … — 100+ folders). List them:
@@ -152,8 +152,8 @@ Custom project assets in Content Browser (weapons, imported meshes): `search_ass
 2. search_assets(search="<keyword>", directory="…", limit=20, fields=[…])
 3. Pick a BlueprintGeneratedClass path ending in `_C` (the search hit `path` is not spawnable as-is — append `_C`)
 4. get_asset_info / get_actor_bounds after one test spawn if scale is unknown
-5. Creative devices → Epic DeviceToolset PlaceDevice
-   props → Epic LevelToolset.AddToSceneFromClass (5+ → ProgrammaticToolset execute_tool_script)
+5. Creative devices → Epic ListDeviceAssets → LevelToolset.AddToSceneFromAsset (check GetClass)
+   props → Epic LevelToolset.AddToSceneFromClass (5+ → one Epic execute_python script of await call_tool)
    leftovers → spawn_actor(…_C, label=..., folder=...) → snap_actor_to_ground
 6. take_high_res_screenshot → save_current_level
 ```

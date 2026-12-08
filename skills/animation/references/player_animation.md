@@ -47,7 +47,7 @@ using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/Diagnostics }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Animation/PlayAnimation }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module, kept: positions come from fort_character.GetTransform() (verse spatial_math_migration)
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Assets }
 

@@ -11,8 +11,8 @@ metadata:
 
 > Custom health pools, per-hit rules, damage types and **damage on Scene Graph
 > entities and props** (weapons hit them) live in the new health and damage pipeline:
-> `sys_health_pipeline`. It is Experimental (blocks publishing). This page's
-> `fort_character` API stays the publishable path for player health and eliminations.
+> `sys_health_pipeline`, which is out of Experimental (publishable). This page's
+> `fort_character` API stays the path for player health and eliminations.
 
 `fort_character` is an **interface** that composes the gameplay interfaces below
 (digest: `fort_character := interface<unique>(positional, healable, healthful,

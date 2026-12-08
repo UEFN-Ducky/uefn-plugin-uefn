@@ -21,27 +21,27 @@ metadata:
   nothing else in this pack's editor tools will work. Say so — do not fall back
   to `execute_python` guessing.
 - A `false` builtin class → that alias is missing on this build; use
-  the EntityToolset component listing (`unreal__describe_toolset` for the exact tool name) to see what exists.
+  the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name) to see what exists.
 
-### Component class resolution in EntityToolset `AddComponent`
+### Component class resolution in SceneGraphEditorSubsystem `AddComponent`
 
 Three spellings, tried in order:
 
 1. **Alias** — `mesh_component`, `spot_light_component`,
    `keyframed_movement_component`, ... (see capabilities probe for the list).
-2. **Verse class name** — any name from the EntityToolset component listing (`unreal__describe_toolset` for the exact tool name),
+2. **Verse class name** — any name from SceneGraphEditorSubsystem `ListComponentClasses`,
    including the project's own Verse components (kind `project`) once the
    project's Verse has built.
 3. **Full class object path** — e.g.
    `/MyProject/_Verse/Assets.Props-SM_Rock` (kind `asset_generated`).
 
-The EntityToolset component listing (see `unreal__describe_toolset`) filters by substring; kinds
+SceneGraphEditorSubsystem `ListComponentClasses` (`nameFilter`, `maxResults`) filters by substring; kinds
 are `builtin` (engine), `project` (your Verse code), `asset_generated`
 (digest classes for meshes/particles/sounds in project content).
 
 ### Asset components
 
-EntityToolset `AddComponent` with `asset_path` wires a mesh/particle/sound asset:
+SceneGraphEditorSubsystem `AddComponent` (`entity`, `componentClass` = `{"refPath": <class>}` with the asset's generated class from `ListComponentClasses`) wires a mesh/particle/sound asset:
 
 - The asset MUST live in the project mount (`/MyProject/...`). `/Game/...`
   Fortnite content has no digest class — the tool errors, that is by design.
@@ -53,29 +53,29 @@ EntityToolset `AddComponent` with `asset_path` wires a mesh/particle/sound asset
 ### Entities vs the outliner
 
 - Entities live under the level's `LevelEntity` container; the simulation root
-  (`SimulationEntity`) and `LevelEntity` show up in EntityToolset `FindEntities` as
+  (`SimulationEntity`) and `LevelEntity` show up in SceneGraphEditorSubsystem `ListEntities` as
   infrastructure — do not destroy or reparent them.
-- the EntityToolset destroy tool soft-deletes (the object becomes `TRASH_*` until save); the
+- the SceneGraphEditorSubsystem destroy tool soft-deletes (the object becomes `TRASH_*` until save); the
   tools filter trash out of listings automatically.
 - A prefab asset's own entities are not in the level listing — reach them with
-  `FindEntities` `{"rootEntity": <prefab rootEntity>}` (`prefab_only`).
+  `ListEntities` `{"rootEntity": <prefab rootEntity>}` (`prefab_only`).
 
 ### Prefabs (prefab asset first)
 
 Hard rules and orbit pitfalls: `skill_read_subskill("scenegraph", "prefab_only")`.
 
-- **Epic `ValkyrieToolset.PrefabToolset` `CreatePrefab`** makes the
-  asset and returns its `rootEntity`; edit its contents with EntityToolset
-  (`AddComponent`, `SetComponentProperty`, …), then `ApplyPrefabEdits` and
+- **Epic `EntityEditor.SceneGraphEditorSubsystem` `CreatePrefab`** makes the
+  asset and returns its `rootEntity`; edit its contents with SceneGraphEditorSubsystem
+  (`AddComponent`, `ObjectToolset.SetProperties` on components, …), then `ApplyPrefabEdits` and
   `save_asset`. Prefer this over the Ducky helpers below.
 - `create_empty_prefab` (Ducky fallback) creates a blank `EntityPrefab` asset
   under the project mount (e.g. `/MyProject/SolarSystem/EP_Thing`) and saves
   it. Nothing is placed in the level. Edit its contents the same way
-  (`PrefabToolset.GetPrefab` → `rootEntity`).
+  (`SceneGraphEditorSubsystem.GetPrefab` → `rootEntity`).
 - `create_prefab_from_entities` packages **loose** named entities and REPLACES
   them in the level with an instance of the **new** prefab. The asset saves
   immediately; its Verse class appears in Assets.digest.verse only after the
-  next Verse build, and is usable (`using`, EntityToolset `AddComponent`) only after
+  next Verse build, and is usable (`using`, SceneGraphEditorSubsystem `AddComponent`) only after
   the Verse VM relinks — a fresh digest is **not** enough. Wait out
   `[WinError 10054]` (build started); never retry the compile. If linking
   fails with `Script error 9002`, use the comment-out → rebuild → uncomment
@@ -84,7 +84,7 @@ Hard rules and orbit pitfalls: `skill_read_subskill("scenegraph", "prefab_only")
   One editor mutator per assistant message; `save_directory` every 5–10 prefabs.
 - **NEVER** `create_prefab_from_entities` on an already-placed `EP_*` instance
   (or its children) to “save overrides back” — that can collapse the hierarchy
-  into an empty shell. Destroy broken instances (or `PrefabToolset`
+  into an empty shell. Destroy broken instances (or `SceneGraphEditorSubsystem`
   `ResetPrefabInstance`), re-place the original asset, and edit the prefab
   asset over MCP instead (`prefab_only`).
 - `instantiate_prefab` places via `EditorActorSubsystem.spawn_actor_from_object`
@@ -92,18 +92,18 @@ Hard rules and orbit pitfalls: `skill_read_subskill("scenegraph", "prefab_only")
   `EntityProxyActor` wrapping the prefab entity under `LevelEntity`. Optional
   SpatialMath `translation` `[forward, left, up]`. Do not spawn
   `EntityProxyActor` by class with `spawn_actor`.
-- Placing: EntityToolset `CreateEntity` with the prefab's `generatedClass`
+- Placing: SceneGraphEditorSubsystem `CreateEntity` with the prefab's `generatedClass`
   works without proxy actors. For prefab-owned content edit the
   `.EntityPrefab` asset over MCP (`prefab_only`). Do not treat level-instance
   edits as the source of truth.
 - Prefab overrides (per-instance property tweaks) are NOT a separate scripting
   API — prefer editing the prefab asset; level tweaks diverge other instances.
-- EntityToolset `FindEntities` filters `TRASH_*`, `REINST_*`, and EntityProxyActor shadow
+- SceneGraphEditorSubsystem `ListEntities` filters `TRASH_*`, `REINST_*`, and EntityProxyActor shadow
   copies so each placed prefab appears once (canonical LevelEntity path).
 - **no more entity proxy actors in the editor.** UEFN works on Scene Graph entities
   directly (faster); some entity right-click menu entries moved, same features. Don't look
   for an `EntityProxyActor` in the Outliner or `get_all_level_actors` to find an entity —
-  use EntityToolset `FindEntities`. Prefabs show collapsed in the Outliner by default.
+  use SceneGraphEditorSubsystem `ListEntities`. Prefabs show collapsed in the Outliner by default.
 - editor: the actor picker can pick Scene Graph entities (also for grid align);
   very large prefabs no longer reinitialize while you drag them in or drag Details
   sliders / the gizmo (full reinit on release); Lumen in the Prefab Editor (Show menu);
@@ -143,7 +143,7 @@ reports per-actor results. Devices should stay devices.
 - **Ambiguous entity name** — multiple matches are listed in the error; pass
   the full object path instead of the display name.
 - **Transform moved the wrong way** — remember `[forward, left, up]`:
-  `left: 50` is Unreal `Y = -50`. Verify with EntityToolset `FindEntities` bounds.
+  `left: 50` is Unreal `Y = -50`. Verify with SceneGraphEditorSubsystem `ListEntities` bounds.
 - **Component missing after project Verse edit** — the editor needs a Verse
   build before new project component classes exist; push changes and retry.
   Project paths often look like

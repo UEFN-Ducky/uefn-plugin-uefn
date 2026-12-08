@@ -183,7 +183,8 @@ has **no IK Retargeter toolset** (`uefn` `epic_toolsets`). Use these routes, in 
    / `get_symbol` for `IKRetargeter` / `IKRetargetBatchOperation`, then `execute_python`
    (Python must be enabled for the project: `ValkyriePythonToolset`).
 3. Bring the result into a sequence with
-   `SequencerControlRigTools.load_anim_into_rig` / `SequencerImportExportTools`.
+   `ControlRigEditor.ControlRigSequencerEditorLibrary.LoadAnimSequenceIntoControlRigSectionWithRange` /
+   `SequencerScriptingEditor.SequencerToolsFunctionLibrary` (`ImportLevelSequenceFBX`, `ExportAnimSequence`, `LinkAnimSequence`).
 
 Re-check `unreal__list_toolsets` once per session — if a retarget toolset appears, use it.
 

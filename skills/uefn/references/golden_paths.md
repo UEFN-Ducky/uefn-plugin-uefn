@@ -32,14 +32,14 @@ wait for each result before the next** (never same-turn multi wire/spawn/save).
 ## Creative golden path (granter example)
 
 ```
-unreal__describe_toolset(toolset_name="ValkyrieFortniteToolset.DeviceToolset")   # read exact argument names — never invent them
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="GetDeviceProperties", arguments={…})  # device ref for "MyGoldGranter"
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="SetDeviceProperty",  arguments={…})  # one property per call, wait
+unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # read exact argument names — never invent them
+unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListClassicDeviceOptions", arguments={"devicePath": …})  # "MyGoldGranter"'s options
+unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="SetClassicDeviceOption",   arguments={"devicePath": …, "optionName": …, "value": …})  # one option per call, wait
 save_current_level()                                                     # once at the end — never save_level=true inside other calls
 ```
 
-Property keys from Epic **GetDeviceProperties** only. Device size (volume/trigger/barrier
-Width/Height/zone) is a Details property via `SetDeviceProperty` — never actor Scale.
+Option names from Epic **ListClassicDeviceOptions** only. Device size (volume/trigger/barrier
+Width/Height/zone) is an option via `SetClassicDeviceOption` — never actor Scale.
 If `ducky_get_status.epic_mcp_online` is
 false or the Epic call errors twice, degrade: placement falls back to `spawn_actor(asset_path=…)`
 (props and Verse devices only) and finish the task — never stop mid-task.

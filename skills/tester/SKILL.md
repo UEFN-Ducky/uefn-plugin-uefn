@@ -69,7 +69,7 @@ This guide is already in your context — load reference files with `skill_read_
 
 ## Notes
 
-- Logs from Epic when `epic_mcp_online`: `ConsoleToolset.LogsToolset.GetLogEntries(category,
+- Logs from Epic when `epic_mcp_online`: `ConsoleToolset.LogsToolset.GetLogEntries(logCategory,
   pattern, maxEntries)` (editor: Verse compile results, blueprint errors, Content Pre-Checks)
   and `ValkyrieFortniteToolset.SessionToolset.GetClientLogEntries(pattern, maxResults, startLine)`
   (the launched client).

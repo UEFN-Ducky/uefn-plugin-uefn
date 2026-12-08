@@ -53,7 +53,7 @@ Right: `Verse/Shop/economy_shop.verse`, `Verse/Shop/shop_hud_device.verse`, `Ver
 using { /Verse.org/Simulation }
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Characters }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /Verse.org/SpatialMath }
 using { /Verse.org/Random }
 using { /Fortnite.com/UI }
 
@@ -82,7 +82,8 @@ Rules of thumb:
 | `/Fortnite.com/Devices` | `creative_device`, `trigger_device`, granters, buttons |
 | `/Fortnite.com/Characters` | `fort_character`, elimination/damage events |
 | `/Fortnite.com/UI` + `/UnrealEngine.com/Temporary/UI` | `player_ui`, `AddWidget` / `RemoveWidget` for UMG `UW_` widgets (never Verse canvases) |
-| `/UnrealEngine.com/Temporary/SpatialMath` | `vector3`, `rotation`, `Distance` |
+| `/Verse.org/SpatialMath` | `vector3{Forward, Left, Up}`, `rotation`, `transform`, `Distance` — for all new code (`spatial_math_migration`) |
+| `/UnrealEngine.com/Temporary/SpatialMath` | deprecated X/Y/Z copy; only where an API has no new overload yet. Never in a file that also imports `/UnrealEngine.com/Temporary/UI` (ambiguous `Distance`) |
 | `/UnrealEngine.com/Marketplace` | entitlements, `MakePriceVBucks`, `BuyOffer`, `GrantEntitlement` (**not** island Coins; `/Fortnite.com/Marketplace` is deprecated aliases) |
 
 `/UnrealEngine.com/Conversations` (module; mainstream) — `persona_component`, `ai_session`, `prompt_binding_definition`, voices, `ai_error`s, `@ai_description` (the `conversations` skill, `verse_api`).

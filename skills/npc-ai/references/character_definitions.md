@@ -52,7 +52,7 @@ Combat-enemy `@editable` numeric ranges still live on the class with defaults (s
 
 ## Spawner wiring — not Details
 
-1. Epic `PlaceDevice` Character Spawner (`npc_spawner_device`) per type. Label + folder in that call.
+1. Epic `ListDeviceAssets` → `LevelToolset.AddToSceneFromAsset` Character Spawner (`npc_spawner_device`) per type. Name it in that call; check `ObjectToolset.GetClass` is not `FortStaticMeshActor`.
 2. `set_npc_spawner_definition({"actor_path": "<label>", "definition_path": "…/NPCDef_*"})`
 3. `workspace_compile_verse` **must succeed first**. Then `get_verse_editables`
    and `wire_verse_device_ref` / `wire_verse_device_array` into the spawn

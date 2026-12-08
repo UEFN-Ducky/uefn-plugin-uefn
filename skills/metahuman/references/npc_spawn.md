@@ -81,7 +81,7 @@ Use the animation plugin NPC tools — never ask a human, never claim this is ed
 - `create_anim_preset` / `set_anim_preset_slots`
 - `create_character_blueprint`
 - `create_npc_character_definition` + `set_npc_definition_behavior`
-- `set_npc_spawner_definition` after Epic `PlaceDevice`
+- `set_npc_spawner_definition` after Epic `ListDeviceAssets` → `AddToSceneFromAsset`
 
 Details: `skill_read_subskill("animation", "npc_characters")`.
 

@@ -862,7 +862,7 @@ def _try_set_definition(obj: Any, definition: Any) -> Optional[str]:
 def set_npc_spawner_definition(actor_path: str, definition_path: str) -> dict:
     """Assign an NPCCharacterDefinition to a placed Character Spawner.
 
-    Never leave this for a human. Place the spawner with Epic PlaceDevice, then
+    Never leave this for a human. Place the spawner with Epic AddToSceneFromAsset, then
     call this with the Outliner label.
     """
     from listener.lookup import require_actor
@@ -882,7 +882,7 @@ def set_npc_spawner_definition(actor_path: str, definition_path: str) -> dict:
                 break
     if field is None:
         raise ValueError(
-            "No NPCCharacterDefinition slot on %s. After PlaceDevice, call "
+            "No NPCCharacterDefinition slot on %s. After placing the spawner, call "
             "this with the Outliner label — do not ask a human to assign it."
             % actor_path
         )

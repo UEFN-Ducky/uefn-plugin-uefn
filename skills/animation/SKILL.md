@@ -5,7 +5,7 @@ description: "Create, import, retarget, bake, and PLAY custom skeletal animation
 license: MIT
 metadata:
   label: UEFN Animation
-  version: 38
+  version: 39
   managed_by: uefn-ducky
   author: UEFN-Ducky
   copyright: Copyright 2026 Mindful Path Company, LLC
@@ -68,6 +68,10 @@ or Verse** — never "press Play in Sequencer".
   Mesh device, a Cinematic Sequence device, an NPC AnimPreset, or Verse
   (`GetPlayAnimationController` on the player / NPC) plays it.
 - Animation sets count against island memory — bake what you ship, not the pack.
+- **Skeletal meshes as mesh components** (Project Settings → Verse, on for new projects,
+  can't be turned off): an `SK_X` skeletal mesh becomes a Verse mesh component `SK_X`, and
+  the asset is `SK_X_asset`; Verse that names the asset fails with Script error 3509 until
+  you add `_asset` (scenegraph `components`). Custom outfits need it on.
 
 ## Pick the route
 
@@ -82,6 +86,7 @@ or Verse** — never "press Play in Sequencer".
 | Play a clip in game on a mesh | **Animated Mesh device** | `animated_mesh_capabilities`, `configure_animated_mesh` |
 | Play a clip on the **PLAYER** character | Verse `GetPlayAnimationController` (+ optional additive) | Verse + `set_anim_additive_type` |
 | NPC locomotion / attacks / custom creatures | AnimPreset + NPCCharacterDefinition **via tools** | `npc_characters`, `npc_ecosystem` |
+| The **player looks like your own character** (custom outfit: own skeletal mesh on the Fortnite skeleton, Fortnite's animations keep playing) | outfit prefab + `fort_outfit_cosmetic` + `SetCosmetic` or a character template | `skill_read_subskill("scenegraph", "custom_outfits")`; rig and bone names: `retargeting` |
 
 Probe first (one listener tool per turn, only while the listener is online):
 `ik_retarget_capabilities({})` / `anim_author_capabilities({})` /

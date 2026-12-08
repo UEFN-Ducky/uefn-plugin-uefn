@@ -1,10 +1,10 @@
 ---
-description: "Editor setup for a talking NPC: NPC Character Definition (Custom type), Persona Modifier (Character Facts, voice, face animation, interruption rule), UI Modifier name, Fortnite character cosmetics, the Prompt Editor (Conversation and Bulk Response modes, Structured Output tab, export to Verse), Verse Behavior, NPC Spawner, and what the player's account needs"
+description: "Editor setup for a talking NPC: NPC Character Definition (Custom type), Persona Modifier (Character Facts, language model gemma-4-26b-npc-v1 replacing gemini-3.1-flash-lite, voice, face animation, interruption rule), UI Modifier name, Fortnite character cosmetics, the Prompt Editor (Conversation and Bulk Response modes, Structured Output tab, export to Verse), Verse Behavior, NPC Spawner, and what the player's account needs"
 metadata:
   order: 1
   label: "Conversations: editor setup"
   default_enabled: false
-  load_condition: "Creating a talking NPC's character definition, adding or filling the Persona Modifier, picking a voice, naming the NPC, using the Prompt Editor, placing the NPC, or a player who cannot talk to it because of account or voice settings"
+  load_condition: "Creating a talking NPC's character definition, adding or filling the Persona Modifier, picking the language model (gemma-4-26b-npc-v1, gemini-3.1-flash-lite retiring), picking a voice, naming the NPC, using the Prompt Editor, placing the NPC, or a player who cannot talk to it because of account or voice settings"
 ---
 
 ## Editor setup: the persona lives on the character definition
@@ -30,6 +30,7 @@ Ask for the modifier clicks once, in one message, then confirm with `get_npc_def
 2. **NPC Character Modifiers → + → Persona Modifier** (the label may say experimental). This is what adds the `persona_component` to the spawned NPC. Inside it:
    - **Character Facts → Personality:** who it is and how it talks.
    - **Character Facts → Knowledge:** what it knows when the session starts.
+   - **Model:** the language model dropdown. Use `gemma-4-26b-npc-v1`; `gemini-3.1-flash-lite` retires from Conversations on Feb 28 2027 and islands still on it switch automatically on Mar 1 2027. After switching, re-test the persona in the Prompt Editor: prompts tuned for the old model can answer differently.
    - **Voice:** pick one and press Play to hear it.
    - **Face animation:** on if the face should move while it speaks.
    - **Interruption rule:** what happens when someone talks while it is busy (ignore until finished, stop at once, or stop when the new reply is ready).

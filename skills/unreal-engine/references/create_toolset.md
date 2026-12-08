@@ -20,7 +20,7 @@ Adapted from Epic `skills/create-toolset` (MIT). A toolset is a collection of st
 
 ## Before you write (in order)
 
-1. **Exists already?** Editor running → `list_toolsets`, then `describe_toolset` on anything relevant. No MCP → search for folders named `Toolsets` and read the C++ headers / Python files. Already exposed → tell the user, point to the tool, stop.
+1. **Exists already?** Editor running → `list_toolsets`, then `describe_toolsets` on anything relevant. No MCP → search for folders named `Toolsets` and read the C++ headers / Python files. Already exposed → tell the user, point to the tool, stop.
 2. **More general than it sounds?** "Read Blueprint asset metadata" is really asset metadata → `EditorToolset.AssetToolset`, not `BlueprintTools`. Generic beats narrow.
 3. **Domain toolset exists?** Add to it (a mesh query → `EditorToolset.StaticMeshToolset`) rather than a new one.
 4. **Own plugin?** Closely related to an existing plugin → add there; a distinct domain may warrant its own plugin. Ask if it isn't obvious.

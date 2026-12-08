@@ -146,8 +146,8 @@ Verse traps:
 
 ### 7. Place and wire
 
-1. Audio Player (`Device_CRD_AudioPlayer_C`, AddToSceneFromClass) next to the screen. Set its sound with ObjectToolset SetProperties `{"audio": "<path>/A_<Name>.A_<Name>"}` (the device's Audio option rejects custom waves). Sync Player Audio on, Restart Audio When Activated on, Play On Hit off.
-2. Place the Verse device and wire `Audio` (Epic SetDeviceProperty value `{"refPath": ...}`, or `wire_verse_device_ref`). Read back with `get_verse_editables`.
+1. Audio Player (`Device_CRD_AudioPlayer_C`, AddToSceneFromClass) next to the screen. Set its sound with ObjectToolset SetProperties `{"instance": {"refPath": <audio player>}, "values": "{\"audio\": \"<path>/A_<Name>.A_<Name>\"}"}` (the device's Audio option rejects custom waves). Sync Player Audio on, Restart Audio When Activated on, Play On Hit off.
+2. Place the Verse device and wire `Audio` (Epic ObjectToolset SetProperties `{"instance": {"refPath": <device>}, "values": "{\"Script\": {\"Audio\": {\"refPath\": ...}}}"}` (`values` is JSON text), or `wire_verse_device_ref`). Read back with `get_verse_editables`.
 3. **Editor placeholder** so it shows before play: `MI_VideoPreview` (instance of `M_VideoFlipbook`, Sheet = sheet 00, Frame 0, same Cols/Rows) on a static `SM_VideoScreen` actor.
 4. Put the Verse device **2 cm in front** of the placeholder with the **same rotation and scale**. The runtime screen spawns from the device transform and covers the placeholder. When the user resizes or moves the placeholder, copy its transform onto the device again (keep the 2 cm offset).
 5. `save_all_dirty`, then `take_high_res_screenshot` to show it.

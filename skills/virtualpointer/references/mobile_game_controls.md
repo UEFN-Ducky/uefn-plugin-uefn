@@ -127,7 +127,7 @@ if (PI := GetPlayerInput[Player]):
 
 `ListClassicDeviceOptions` / `SetClassicDeviceOption` take
 `devicePath: {refPath: <actor path>}` (not `device`). They live in
-`ValkyrieFortniteToolset.DeviceToolset`.
+`CreativeDeviceTools.CreativeDeviceSubsystem`.
 
 ## 4. Remove the stray buttons (the step everyone misses)
 

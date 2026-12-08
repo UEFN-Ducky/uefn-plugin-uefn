@@ -32,7 +32,7 @@ Matchmaking_MaxTeamCount / MaxTeamSize consistent with Teams + TeamSize
 ```
 Session setup:
 - [ ] Target player count N agreed
-- [ ] Count pads: Epic DeviceToolset query (or get_all_actors(label_filter="Spawn Pad", limit=500)) → pad count P
+- [ ] Count pads: Epic CreativeDeviceSubsystem query (or get_all_actors(label_filter="Spawn Pad", limit=500)) → pad count P
 - [ ] If P < N: place (N-P) pads, label Player (P+1)…N Spawn Pad
 - [ ] If P > N and unused pads are intentional: OK; else remove or raise N
 - [ ] Island Settings: MaxPlayers = N
@@ -51,26 +51,26 @@ Session setup:
 DefaultClassIdentifier: {"class_type": "NoClass", "class_slot": 1}
 ```
 
-`class_type` / slot must match classes you actually defined on the island. Read with Epic `GetDeviceProperties` first for allowed shapes. `RevertToDefaultClassAt` controls when players snap back (`GameEnd`, `RoundEnd`, `PlayerDeath`, `Never`).
+`class_type` / slot must match classes you actually defined on the island. Read with Epic `ListClassicDeviceOptions` / `GetClassicDeviceOptionValues` first for allowed shapes. `RevertToDefaultClassAt` controls when players snap back (`GameEnd`, `RoundEnd`, `PlayerDeath`, `Never`).
 
 ## Placing pads for N players
 
-**One Player Spawn Pad per MaxPlayers slot.** Epic `ValkyrieFortniteToolset.DeviceToolset` first:
+**One Player Spawn Pad per MaxPlayers slot.** Epic `CreativeDeviceTools.CreativeDeviceSubsystem` first:
 
 ```
-unreal__describe_toolset(toolset_name="ValkyrieFortniteToolset.DeviceToolset")   # exact argument names — never invent them
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="ListDeviceAssets", arguments={})  # pick the Player Spawn Pad asset
-# place N pads (or N-P more), ~200–400 uu apart (XYZ) — ONE PlaceDevice per call;
+unreal__describe_toolsets(toolset_names=["CreativeDeviceTools.CreativeDeviceSubsystem"])   # exact argument names — never invent them
+unreal__call_tool(toolset_name="CreativeDeviceTools.CreativeDeviceSubsystem", tool_name="ListDeviceAssets", arguments={})  # pick the Player Spawn Pad asset
+# place N pads (or N-P more), ~200–400 uu apart (XYZ) — ONE AddToSceneFromAsset per call;
 # wait for each result before the next (never parallel / same-turn multi)
-unreal__call_tool(toolset_name="ValkyrieFortniteToolset.DeviceToolset", tool_name="PlaceDevice", arguments={…})
-set_actor_label(..., label="Player K Spawn Pad")   # K = 1…N
+unreal__call_tool(toolset_name="EditorToolset.LevelToolset", tool_name="AddToSceneFromAsset", arguments={…})  # assetPath, name="Player K Spawn Pad" (K = 1…N), xform
+unreal__call_tool(toolset_name="EditorToolset.ObjectToolset", tool_name="GetClass", arguments={…})  # FortStaticMeshActor → delete it, place the …_C class with AddToSceneFromClass
 save_current_level()   # once, after all pads
 ```
 
 Offline fallback only (`epic_mcp_online` false or Epic errored twice — finish the task, never stop):
 `search_assets(search="Player_Spawner", limit=5)` → `spawn_actor(asset_path="…/BP_Creative_Player_Spawner_Prop.BP_Creative_Player_Spawner_Prop_C", location=[x, y, z], select=false, label="Player K Spawn Pad")` one per call → `save_current_level()` once.
 
-Never change pad **scale**. Team games: set each pad's team via Epic `GetDeviceProperties` / `SetDeviceProperty` on that pad after placement.
+Never change pad **scale**. Team games: set each pad's team via Epic `ListClassicDeviceOptions` / `SetClassicDeviceOption` on that pad after placement.
 
 ## Verse managers
 

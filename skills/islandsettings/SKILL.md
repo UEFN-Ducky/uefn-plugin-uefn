@@ -14,7 +14,7 @@ metadata:
 
 # UEFN Island Settings — CORE session setup
 
-Island Settings + spawn pads: Epic `ValkyrieFortniteToolset.DeviceToolset` (`PlaceDevice`, `GetDeviceProperties`, `SetDeviceProperty`).
+Island Settings + spawn pads: Epic `CreativeDeviceTools.CreativeDeviceSubsystem` (`ListDeviceAssets`, `ListClassicDeviceOptions`, `SetClassicDeviceOption`) + `EditorToolset.LevelToolset.AddToSceneFromAsset` to place.
 
 **CRITICAL — editor mutations are SERIAL:** spawn pads / Creative field sets —
 one heavy MCP call → wait → next. Never parallel `spawn_actor` for N pads in
@@ -58,7 +58,7 @@ Setting max players alone is incomplete. Players beyond the pad count cannot joi
 
 Pad asset (append `_C`): search `Player_Spawner` → typically  
 `/Game/Creative/Devices/PlayerSpawner/BP_Creative_Player_Spawner_Prop.BP_Creative_Player_Spawner_Prop_C`  
-Label them `Player 1 Spawn Pad` … `Player N Spawn Pad`. Never scale pads or Island Settings — actor scale breaks Fortnite devices. Move/rotate only. Resize other devices via Details Width/Height/zone (`SetDeviceProperty`).
+Label them `Player 1 Spawn Pad` … `Player N Spawn Pad`. Never scale pads or Island Settings — actor scale breaks Fortnite devices. Move/rotate only. Resize other devices via their Width/Height/zone options (`SetClassicDeviceOption`).
 
 If a Verse player-manager has `AllPlayerSpawners`, wire after placement: `wire_player_spawners("<manager>")`.
 
@@ -67,7 +67,7 @@ If a Verse player-manager has `AllPlayerSpawners`, wire after placement: `wire_p
 | Job | Tool |
 |-----|------|
 | Find Island Settings / spawn pads | nested Epic `unreal__*` Creative device tools |
-| Read / write Island Settings | Epic `ValkyrieFortniteToolset.DeviceToolset` `GetDeviceProperties` / `SetDeviceProperty` (argument names from `unreal__describe_toolset` — never invent them) |
+| Read / write Island Settings | Epic `CreativeDeviceTools.CreativeDeviceSubsystem` `ListClassicDeviceOptions` / `SetClassicDeviceOption` (argument names from `unreal__describe_toolsets` — never invent them) |
 | Wire pads → manager | `wire_player_spawners("<manager_label>")` |
 
 ## Session setup golden path (N players)
@@ -81,7 +81,7 @@ ducky_get_status   # epic_mcp_online must be true; else recites Epic setup steps
 # Verify: pad count == MaxPlayers
 ```
 
-Epic Python toolsets speak **XYZ**. Prefer Epic `PlaceDevice` over Ducky `spawn_actor` for Player Spawn Pads. If `epic_mcp_online` is false or an Epic call errors twice, degrade and finish the task: count pads with `get_all_actors(label_filter="Spawn Pad", limit=500)`, place pads with `spawn_actor(asset_path="…BP_Creative_Player_Spawner_Prop_C", location=…, label="Player K Spawn Pad")`, one `save_current_level` at the end — never "offline → stop". The old Ducky Creative-device find/inspect/set tools were pruned and no longer exist.
+Epic Python toolsets speak **XYZ**. Prefer Epic `ListDeviceAssets` → `AddToSceneFromAsset` over Ducky `spawn_actor` for Player Spawn Pads. If `epic_mcp_online` is false or an Epic call errors twice, degrade and finish the task: count pads with `get_all_actors(label_filter="Spawn Pad", limit=500)`, place pads with `spawn_actor(asset_path="…BP_Creative_Player_Spawner_Prop_C", location=…, label="Player K Spawn Pad")`, one `save_current_level` at the end — never "offline → stop". The old Ducky Creative-device find/inspect/set tools were pruned and no longer exist.
 
 ## Core keys (session)
 
@@ -101,7 +101,7 @@ Epic Python toolsets speak **XYZ**. Prefer Epic `PlaceDevice` over Ducky `spawn_
 2. **Pad count == MaxPlayers** when using SpawnPads. Check every time you change either.
 3. **Inspect before write.** Skip `readonly_override` keys (see `scoped_readonly`).
 4. **One Island Settings device** — configure the existing one; do not spawn a duplicate.
-5. **Never scale** Island Settings or spawn pads (or any Fortnite Creative device). Location/rotation OK. Size = Details properties via `SetDeviceProperty`.
+5. **Never scale** Island Settings or spawn pads (or any Fortnite Creative device). Location/rotation OK. Size = device options via `SetClassicDeviceOption`.
 
 ## Load when needed
 

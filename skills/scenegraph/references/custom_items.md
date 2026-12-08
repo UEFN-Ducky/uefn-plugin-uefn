@@ -1,5 +1,5 @@
 ---
-description: "Custom Scene Graph items that can do anything — BUILD them over Epic MCP (PrefabToolset CreatePrefab + EntityToolset AddComponent/SetComponentProperty, message text from Verse, category via Python), itemization shell + Verse components for equipped logic, KFM spin, categories/stack/rarity, world loot, and creative_device grant/equip/clear/has"
+description: "Custom Scene Graph items that can do anything — BUILD them over Epic MCP (SceneGraphEditorSubsystem CreatePrefab + AddComponent, ObjectToolset SetProperties on components, message text from Verse, category via Python), itemization shell + Verse components for equipped logic, KFM spin, categories/stack/rarity, world loot, and creative_device grant/equip/clear/has"
 metadata:
   order: 8
   label: "Custom Scene Graph items"
@@ -113,21 +113,22 @@ call per message.
 
 | Short | `toolset_name` |
 |-------|----------------|
-| Prefab | `ValkyrieToolset.PrefabToolset` |
-| Entity | `ValkyrieToolset.EntityToolset` |
-| Verse | `VerseToolset.VerseToolset` |
+| Prefab | `EntityEditor.SceneGraphEditorSubsystem` |
+| Entity | `EntityEditor.SceneGraphEditorSubsystem` |
+| Object | `EditorToolset.ObjectToolset` |
+| Verse | `SolarisEditor.VerseSourceEditorSubsystem` |
 | Python | `editor_toolset.toolsets.python_scripting.PythonScriptingTools` (`read_me` once, then `execute_python`) |
 
 | # | Call | Notes |
 |---|------|-------|
 | 1 | Prefab `CreatePrefab` `{"folderPath": "Items", "assetName": "EP_Cat"}` | Returns `rootEntity` (`/<Proj>/Items/EP_Cat.Default__EP_Cat_C`) and `generatedClass` (`…EP_Cat_C`). The root entity **is** the item: add components to it, no child entity. |
 | 2 | Entity `AddComponent` `{"entity": {"refPath": "<rootEntity>"}, "componentClass": {"refPath": "<class>"}}` per class below | Each result gives the component path (`…:item_component_0`) the next steps use. One component per type (subclasses count). |
-| 3 | Text: Verse messages (below), then Entity `SetComponentProperty` on the description component — `Name`, `Description`, `Short Description` = `"{\"refPath\":\"<message object>\"}"` | A plain `"\"Cat\""` fails: "is not a valid object path". |
-| 4 | Category: Python (below) | Entity `SetComponentProperty` and Object `SetProperties` both refuse Fortnite's category objects ("refused by the project's asset reference policy"). |
-| 5 | Entity `SetComponentProperty` on the mesh component: `Collidable` = `"false"` | Collision on a pickup bumps / launches the player. |
-| 6 | Entity `SetComponentProperty` on `icon_component`: `Icon` = `"{\"refPath\":\"/<Proj>/Items/T_Cat.T_Cat\"}"` | The texture **asset** path. The `/<Proj>/_Verse/Assets.…` object is only the holder and is refused. Reading `Icon` back shows the holder — normal. |
+| 3 | Text: Verse messages (below), then Object `SetProperties` `{"instance": {"refPath": "<description component>"}, "values": "<JSON text {…}>"}` — `Name`, `Description`, `Short Description` = `{"refPath": "<message object>"}` | A plain `"\"Cat\""` fails: "is not a valid object path". |
+| 4 | Category: Python (below) | Object `SetProperties` refuses Fortnite's category objects ("refused by the project's asset reference policy"). |
+| 5 | Object `SetProperties` on the mesh component: `Collidable` = `false` | Collision on a pickup bumps / launches the player. |
+| 6 | Object `SetProperties` on `icon_component`: `Icon` = `{"refPath": "/<Proj>/Items/T_Cat.T_Cat"}` | The texture **asset** path. The `/<Proj>/_Verse/Assets.…` object is only the holder and is refused. Reading `Icon` back shows the holder — normal. |
 | 7 | Prefab `ApplyPrefabEdits` `{"prefab": {"refPath": "/<Proj>/Items/EP_Cat.EP_Cat"}}`, then `save_asset` on the prefab | Nothing auto-saves; placed copies update only after `ApplyPrefabEdits`. |
-| 8 | Entity `CreateEntity` `{"entityClass": {"refPath": "<generatedClass>"}, "transform": {…}, "name": "Cat"}`, then `save_current_level` | A pickup in the level (XYZ, Unreal axes; scale here sizes the pickup). Confirm with `FindEntities` `{"nameFilter": "Cat"}`. |
+| 8 | Entity `CreateEntity` `{"entityClass": {"refPath": "<generatedClass>"}, "transform": {…}, "name": "Cat"}`, then `save_current_level` | A pickup in the level (XYZ, Unreal axes; scale here sizes the pickup). Confirm with `ListEntities` `{"nameFilter": "Cat"}`. |
 | 9 | Verse `BuildAll`, then grant from Verse (below) | `EP_Cat{}` exists in Verse only after a build. |
 
 Component classes (`componentClass.refPath`):
@@ -172,7 +173,7 @@ for o in unreal.ObjectIterator(unreal.Object):
         continue
     if '__verse_0x' in p and p.endswith(('_CatItemName', '_CatItemDescription', '_CatItemShort')):
         out.append(p)
-print(out)
+out   # last expression = the result (print only reaches the Output Log)
 ```
 
 They look like `/<Proj>/_Verse.Default__Verse-Items:__verse_0x08ACF0AF_CatItemName`
@@ -186,7 +187,7 @@ ic = unreal.load_object(None, '/<Proj>/Items/EP_Cat.Default__EP_Cat_C:item_compo
 cat = unreal.load_object(None, '/Itemization/_Verse/VNI/ItemizationRuntime.Default__FortniteItemCategories:__verse_0x6B87E434_WorldItem')
 ic.modify()
 ic.set_editor_property('__verse_0x2B30D9D0_Categories', [cat])
-print(ic.get_editor_property('__verse_0x2B30D9D0_Categories'))
+str(ic.get_editor_property('__verse_0x2B30D9D0_Categories'))
 ```
 
 Then `ApplyPrefabEdits` + save; the category survives the save (verified).
@@ -199,8 +200,8 @@ Category objects (`/Itemization/_Verse/VNI/ItemizationRuntime.Default__FortniteI
 | `Resource` | `__verse_0x97E36786_Resource` |
 | `Ammo`, `Trap`, `WeaponMelee`, `WeaponRanged` | the same `ObjectIterator` loop; the path ends `_Ammo` etc. |
 
-If the hashed property name ever changes, the refusal from Entity
-`SetComponentProperty` names it ("referenced by property
+If the hashed property name ever changes, the refusal from Object
+`SetProperties` names it ("referenced by property
 '__verse_0x…_Categories'").
 
 **Rarity** is refused the same way; set it with the same Python on
@@ -257,7 +258,7 @@ the matching inventory UI tab, not the weapon hotbar.
 1. Import texture + static mesh under the **project** mount
    (`get_project_info().content_root` — never invent `/Game/...` creates):
    Epic `EditorToolset.TextureToolset` / `EditorToolset.StaticMeshToolset`
-   import tools (`describe_toolset` for the names), or the `modeling` skill.
+   import tools (`describe_toolsets` for the names), or the `modeling` skill.
 2. **Verse `BuildAll`** so the Assets digest exposes the mesh as a component
    class — without it the mesh is not attachable (and the UI picker is empty).
    Find it: Entity `ListComponentClasses` `{"nameFilter": "SM_Cat"}` →
@@ -342,7 +343,7 @@ item_spin_component := class<final_super>(component):
    — builtin, `<final>`, never subclassed.
 3. Entity `AddComponent` `/<Proj>/_Verse.Verse-Items-item_spin_component`
    (exact path: `ListComponentClasses` `{"nameFilter": "item_spin"}`), then
-   `SetComponentProperty` `SecondsPerTurn` = `"3.0"` if wanted.
+   Object `SetProperties` `SecondsPerTurn` = `3.0` on it if wanted.
 4. `ApplyPrefabEdits` + save.
 
 Rules: **four 90° keys** — one 360° key is no rotation, and keys above 90°
@@ -574,11 +575,11 @@ All of it over MCP (**Build it over MCP**), in this order:
 | Symptom | Cause |
 |---------|-------|
 | You were about to tell the user to add components in the UI | Wrong — Entity `AddComponent` on the prefab's `rootEntity` works (**Build it over MCP**) |
-| `SetComponentProperty` `Name` → "not a valid object path" | Text is a `message` object — Verse `<localizes>` message + its refPath |
+| `SetProperties` `Name` → "not a valid object path" | Text is a `message` object — Verse `<localizes>` message + its refPath |
 | Categories / Rarity → "refused by the project's asset reference policy" | Use the Python step |
 | `Icon` → "is the holder … not something it can point at" | Pass the texture asset path, not the `_Verse/Assets` object |
 | `AddComponent` refused / class not found | Wrong path — `ListComponentClasses`; your own class needs a clean `BuildAll` first |
-| Every new level entity (even a plain `entity`) "has been destroyed" right after `CreateEntity`; `FindEntities` returns nothing | Editor level state broken — seen after failed Launch Session attempts. Prefab assets still work; save, restart UEFN, then place |
+| Every new level entity (even a plain `entity`) "has been destroyed" right after `CreateEntity`; `ListEntities` returns nothing | Editor level state broken — seen after failed Launch Session attempts. Prefab assets still work; save, restart UEFN, then place |
 | Mesh not in mesh_component picker | Assets digest stale — Verse build / push |
 | Player bumps / launches the pickup | Mesh Collidable still true |
 | Cannot pick up | Forgot `fort_item_pickup_interactable_component`, or missing `item_component` / `mesh_component` |
@@ -597,7 +598,7 @@ All of it over MCP (**Build it over MCP**), in this order:
 
 | Need | Skill | Tools |
 |------|-------|-------|
-| This path | scenegraph `custom_items` | Epic `PrefabToolset` + `EntityToolset` + `VerseToolset` (+ `PythonScriptingTools` for category/rarity), Verse digests |
+| This path | scenegraph `custom_items` | Epic `SceneGraphEditorSubsystem` + `ObjectToolset` + `VerseSourceEditorSubsystem` (+ `PythonScriptingTools` for category/rarity), Verse digests |
 | Stock FN guns / items | scenegraph `itemization` | same |
 | Custom Armory firearms | scenegraph `custom_weapons` | same |
 | KFM / transforms / TickEvents | `movement_transforms`, `verse_authoring` | same |

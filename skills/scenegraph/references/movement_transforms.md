@@ -24,7 +24,7 @@ and the server also skips entities that aren't moving.
 
 `SetEntityTransform` / `SetLocalTransform` here are **Scene Graph entities**, not
 Fortnite Creative devices. Never actor-scale buttons, triggers, or volumes —
-those resize via Details Width/Height/zone (`SetDeviceProperty`).
+those resize via Width/Height/zone options (`SetClassicDeviceOption`).
 
 Every signature here is from this build's digests. Re-check with
 `get_verse_api({"name": "<identifier>"})` before writing anything unfamiliar.
@@ -363,10 +363,11 @@ it clashes with `SpatialMath.Distance` (3532); that's why the snippet says `Gap`
 `{Translation, Rotation, Scale}`; rotations are quaternions built with
 `MakeRotationFromYawPitchRollDegrees` / `MakeRotationDegrees`, combined with `*`.
 
-`/Verse.org/SpatialMath` is the LUF system used by Scene Graph and the editor.
-There is a second, legacy XYZ-convention copy of these types in
-`/UnrealEngine.com/Temporary/SpatialMath` — `rotation`, `transform` and even
-`IdentityRotation()` exist in both. In a file that imports both families,
+`/Verse.org/SpatialMath` is the LUF system used by Scene Graph and the editor, and the
+module for all new Verse. There is a second, legacy XYZ-convention copy of these types in
+`/UnrealEngine.com/Temporary/SpatialMath` (deprecated; it will warn on every use) —
+`rotation`, `transform` and even `IdentityRotation()` exist in both. Converting old code:
+verse `spatial_math_migration` (Left = -Y for positions, never for scales). In a file that imports both families,
 **qualify the type** the way the digests do —
 `(/Verse.org/SpatialMath:)transform` — or transforms come out silently rotated
 or offset. Imported FBX assets should be configured so
@@ -379,10 +380,10 @@ Components are documented to simulate in the **editor as well as in play**, so a
 dead viewport is usually a real bug, not "you forgot to hit Play". Work down
 this list, then confirm in PIE / Launch Session before declaring it broken:
 
-1. Is there a `transform_component`? EntityToolset `FindEntities` reporting
+1. Is there a `transform_component`? SceneGraphEditorSubsystem `ListEntities` reporting
    `local_transform_error` means no. Call `SetLocalTransform` or add one.
 2. Is the component actually attached? Custom Verse components only appear
-   after a successful Verse build — check the EntityToolset component listing (`unreal__describe_toolset` for the exact tool name).
+   after a successful Verse build — check the SceneGraphEditorSubsystem component listing (`unreal__describe_toolsets` for the exact tool name).
 3. Is the work in the right hook? Setup in `OnBeginSimulation`, async and
    per-frame in `OnSimulate` (runs **once** — wrap it in `loop` with
    `Sleep(0.0)`); `TickEvents.Subscribe` is Epic-internal.

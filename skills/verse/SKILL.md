@@ -5,7 +5,7 @@ description: "Writing Verse source — syntax, effects (no_rollback/transacts/de
 license: MIT
 metadata:
   label: UEFN Verse
-  version: 61
+  version: 62
   managed_by: uefn-ducky
   author: UEFN-Ducky
   copyright: Copyright 2026 Mindful Path Company, LLC
@@ -15,7 +15,7 @@ metadata:
 # Verse — writing code for UEFN
 
 Source files are read and written with `workspace_*` (offline OK). In-editor build /
-file ops when Epic MCP is online: `VerseToolset.VerseToolset` (was `ValkyrieToolset.VerseToolset`) (`BuildAll`, …).
+file ops when Epic MCP is online: `SolarisEditor.VerseSourceEditorSubsystem` (was `VerseToolset.VerseToolset`) (`BuildAll`, …).
 Placing devices and wiring `@editable` refs is **serial** — one heavy editor call per
 message, never `_v2` copies of a device (`skill_read_subskill("uefn", "verse_devices")`).
 
@@ -37,6 +37,7 @@ message, never `_v2` copies of a device (`skill_read_subskill("uefn", "verse_dev
 - **Persistence `weak_map`.** Never remove keys; never delete persistable fields without migration; rebuild + `set`; six persistent weak_maps per island now (four on older builds; Player Core + Economy + Progression + Time Tracker use four; the 7th is error 3502). Prefer nesting in the shared table over new maps. → `persistence`, `sys_persistence_migration`
 - **Player manager flow.** `player_manager` bus → `Init` (persist row) → each manager's `OnPlayerJoined` (config, then HUD). Roles are Manager / Tracker / Controller / Service. → `sys_architecture`
 - **UI = Epic's Verse UI Kit first**, custom kit buttons only (never Loud/Quiet/Regular presets). → `verse_ui_kit`, then the layer you write (`umg_widgets` index → `umg_*`; tools `umg_mcp_tools`). The widget type is its Assets digest name — never invent `MyUMGWidget := class`. How it looks: load **`ui_design`** before laying out any screen and run its checklist before calling it done, so game UI looks designed, not AI-made. **Never a Verse canvas** (`canvas`, `overlay`, `stack_box`, `text_block`, Verse `button` trees): every screen is a UMG `UW_*`, Verse only shows it, sets its fields and hears its events (`ui`). **All motion is Widget Animations** (`umg_animations`): static hover brushes, animate a visible Image/Text, track property set, keys in seconds, then prove it plays (log, track names, scrub). Layout trees: `sys_canvas_cookbook`; per-player display: `sys_hud_template`; buttons: `sys_custom_buttons`; menus: `sys_ui_menus`. Gatherable copy: `localization` skill, `ui_ready`.
+- **SpatialMath: new code uses `/Verse.org/SpatialMath`** (`vector3{Forward, Left, Up}`); `/UnrealEngine.com/Temporary/SpatialMath` (X/Y/Z) is deprecated and will warn on every use. Converting: X → `Forward`, Z → `Up`, Y → `Left` **negated** for positions, directions and offsets, never for scales; an axis-angle rotation flips its sign. A file that imports `/UnrealEngine.com/Temporary/UI` (where `vector2` / `vector2i` now live) and the old SpatialMath gets an ambiguous `Distance` on `vector2`: drop the old import or write `(/UnrealEngine.com/Temporary/UI:)Distance`. Persisted `vector3` fields keep the old type until Epic allows the retype. → `spatial_math_migration`
 - **Digests are read only.** Never write, patch or delete any `*.digest.verse`.
 - **Syntax.** `X := value` is constant; `var X : t = value` changes only through `set`. Types are lowercase (`int float logic string`); `[]t` array, `[k]v` map, `?t` option, `tuple(…)`, element `T(0)`; `array{}` not `array:`; no `ToString(logic)`. Comments are `#`, never `//`. A `{}` body stays on the same line as its `if (…)` (a lone `{}` on the next line is parse error 3100); an `if (…):` / `for (…):` body always goes on the next line — `if (X): Stmt` on one line is parse error S76 and `for (…): Stmt` is 3514; for a value write `if (X) then A else B`. → `syntax`
 - **What is new or changed**: `verse_digest_changes()` for the installed build, then `whats_new` (the rules agents get wrong and the names that do not exist).
@@ -61,7 +62,10 @@ message, never `_v2` copies of a device (`skill_read_subskill("uefn", "verse_dev
 | NPCs and enemies | `sys_npc_ai` (+ the `npc-ai` skill) |
 | NPCs that talk (AI-powered, LLM persona, conversations) | the `conversations` skill (`sys_conversations` points there) |
 | Damage, healing, elimination | `sys_damage_health` |
-| Destructible props, custom health pools, damage types, damaging entities (Experimental) | `sys_health_pipeline` |
+| Destructible props, custom health pools, damage types, damaging entities, NPC prefab health / shield | `sys_health_pipeline` |
+| Custom minimap or full-screen map for a group of players | `map_api` |
+| vector3 / rotation / transform maths, old X/Y/Z code, SpatialMath warnings | `spatial_math_migration` |
+| Custom player outfits / characters; entity input; entity pathfinding (the last two Experimental) | scenegraph `custom_outfits`, `input`, `navigation` |
 | Teams, party, chat | `sys_teams`, `sys_party`, `sys_chat_channels`, `sys_text_chat` |
 | Weapons and items | `sys_owned_weapons`, `sys_inventory` (+ scenegraph `custom_weapons`, `custom_items`) |
 | Loot tables, random or weighted drops, chests, loot from enemies | `sys_loot_pools` |
@@ -111,6 +115,7 @@ compile although no digest lists them. Details: `digests`.
 1. `workspace_list_verse_errors()` first on any fix-errors turn (never `ping`, `get_project_info`, `ducky_get_errors`, `execute_python` or listener tools to hunt errors), and after every edit (incremental; never `full=true` to re-confirm). It is **syntax only** — it cannot see effect (3512), module (3593) or ambiguity (3588) errors.
 2. `workspace_compile_verse` once Problems is clean, and **before** any `wire_verse_*` / `set_verse_editable` / `workspace_push_verse_changes` (otherwise STALE REFLECTION). Any `Script error NNNN` → `compile_errors`.
 3. Gameplay, camera, movement and UI changes need one short live run: tagged `Print`s while building (read them with `uefn-logs`), one frame, a second player for multiplayer; remove debug prints before shipping.
+4. Logic that prints can't explain: the **Verse Debugger** (Alpha) in VS Code — Run > Start Debugging (F5) attaches to a running UEFN session with **Use Verse VM** on; breakpoints, step in / over / out, locals, call stack. The user drives it; agents keep using `Print`s.
 
 ## Anti-patterns
 

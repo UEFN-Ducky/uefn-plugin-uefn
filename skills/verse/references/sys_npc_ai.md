@@ -53,7 +53,7 @@ using { /Verse.org/Assets }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/AI }
 using { /Fortnite.com/Animation/PlayAnimation }   # GetPlayAnimationController (without it: 3506)
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module, kept: positions come from fort_character.GetTransform() (verse spatial_math_migration)
 using { /Verse.org/Random }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/SceneGraph/KeyframedMovement }
@@ -98,7 +98,7 @@ melee_enemy_behavior<public> := class(npc_behavior):
 using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Playspaces }
-using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/SpatialMath }   # deprecated X/Y/Z module, kept: positions come from fort_character.GetTransform() (verse spatial_math_migration)
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 
@@ -156,7 +156,9 @@ guard_roam_behavior<public> := class(npc_behavior):
 ```
 
 Passing a target **entity** to `Focus` and an **agent** to `MakeNavigationTarget` keeps the
-file on `/UnrealEngine.com/Temporary/SpatialMath` (fort_character positions). Position
+file on `/UnrealEngine.com/Temporary/SpatialMath` (fort_character positions). That module is
+deprecated (it will warn on every use); `MakeNavigationTarget(Position)` now also takes a
+`/Verse.org/SpatialMath` vector, so new files can move over (`spatial_math_migration`). Position
 overloads of `Focus`, `Tether` and `GetCurrentDestination` take `/Verse.org/SpatialMath`
 vectors, so convert or put that code in its own file.
 

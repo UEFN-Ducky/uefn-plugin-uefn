@@ -1,18 +1,20 @@
 ---
-description: "Scene Graph cameras — perspective / orthographic / physical camera components, FieldOfView in radians, camera_director_component.AddCamera, Pre / Post / Presentation modifier layers, camera modifiers as small pieces you stack in order (attach to entity, boom arm, offset, collision push, dampen translation / rotation, set translation / rotation, panning and dolly framing), recipes for orbit, fixed angle and fixed point cameras, user-written modifiers (run on the server), transitions and blends"
+description: "Scene Graph cameras — perspective / orthographic / physical camera components, FieldOfView in radians, camera_director_component.AddCamera, Pre / Post / Presentation modifier layers, camera modifiers as small pieces you stack in order (attach to entity, boom arm, offset, collision push, set translation / rotation, panning and dolly framing; field of view Experimental), recipes for orbit, fixed angle and fixed point cameras, physical camera ISO / ShutterSpeed / FocusDistance, optional NearClippingPlaneDistance, user-written modifiers implementing modifier(camera_state) (run on the server), transitions and blends. Out of Experimental (publishable); dampen modifiers and far clipping removed"
 metadata:
   order: 11
   label: "Cameras & camera modifiers"
   default_enabled: false
-  load_condition: "Scene Graph cameras, camera components, orbit camera, fixed angle or fixed point camera, top-down or isometric camera, boom arm, camera modifier, camera shake, camera director, camera transitions/blends, camera framing a target, AddModifier errors, fort_orbit_camera_modifier / FieldOfViewDegrees / GlobalModifierPosition unknown identifier, following a custom entity with a camera, or a custom camera rig instead of the Fortnite gameplay camera"
+  load_condition: "Scene Graph cameras, camera components, orbit camera, fixed angle or fixed point camera, top-down or isometric camera, boom arm, camera modifier, camera shake, camera director, camera transitions/blends, camera framing a target, AddModifier errors, fort_orbit_camera_modifier / FieldOfViewDegrees / GlobalModifierPosition / FarClippingPlaneDistance / fort_dampen_translation_camera_modifier unknown identifier, camera field of view modifier, depth of field / exposure on a physical camera, following a custom entity with a camera, or a custom camera rig instead of the Fortnite gameplay camera"
 ---
 
 ## Scene Graph cameras & camera modifiers
 
 > **Check the digest before you build.** `get_verse_api("camera_component")`,
-> `search_verse_digest("camera_modifier")`. A name with an `@experimental` line above it
-> emits `Script warning 2304`, and an island that uses it cannot be published; tell the
-> user that *before* building a camera rig. If the line is gone, it can be published.
+> `search_verse_digest("camera_modifier")`. The camera API, the modifier stacks and the
+> modifiers on this page left Experimental in the Dec 5 2026 update, so camera rigs can be
+> published; the new **Field of View** modifier is still Experimental. A name with an
+> `@experimental` line above it emits `Script warning 2304` and blocks publishing; tell the
+> user that *before* building with it.
 > A name on this page that is not in the digest does not exist in the installed build:
 > `verse_digest_changes("camera")` shows what replaced it.
 
@@ -28,7 +30,7 @@ using { /Fortnite.com/SceneGraphCameras }   # fort_* camera modifiers
 - **Radians everywhere**: `FieldOfView`, rotation offsets, cone angles, blends. `Deg * PiFloat / 180.0`, or `MakeRotationFromYawPitchRollRadians`.
 - **Modifiers run in the order you add them.** `AddModifier(Modifier)` takes the modifier only. To change the order, add them in the order you want.
 - `CameraModifiers` is a field on `camera_component` itself; the director has three more layer stacks (below).
-- Names that no longer exist (error 3506): `FieldOfViewDegrees`, `GlobalModifierPosition`, `VisualModifierPosition`, `FirstPosition`, `LastPosition`, a second `Position` argument on `AddModifier`, `fort_orbit_camera_modifier`, `fort_fixed_angle_camera_modifier`, `fort_fixed_point_camera_modifier`. Build those three cameras from the pieces below.
+- Names that no longer exist (error 3506): `FieldOfViewDegrees`, `GlobalModifierPosition`, `VisualModifierPosition`, `FirstPosition`, `LastPosition`, a second `Position` argument on `AddModifier`, `fort_orbit_camera_modifier`, `fort_fixed_angle_camera_modifier`, `fort_fixed_point_camera_modifier`, `fort_dampen_translation_camera_modifier`, `fort_dampen_rotation_camera_modifier`, `FarClippingPlaneDistance` (and the Camera Far Clipping property in Details). Build those three cameras from the pieces below; smoothing comes from the interpolation settings on the pieces that have them.
 
 > [!WARNING] Interaction
 > Interactive objects can be harder to interact with while a Scene Graph camera is active.
@@ -43,12 +45,12 @@ these concrete subclasses:
 |---|---|---|
 | `perspective_camera_component` | normal gameplay camera | `var FieldOfView : float` (**radians**) |
 | `orthographic_camera_component` | 2D / isometric / map views | `OrthographicProjectionWidth` |
-| `physical_camera_component` | cinematic / physically accurate | `var Body : camera_body` + `var Lens : camera_lens` (sensor mm, `FocalLengthMillimeters`, `FStop`, `SqueezeFactor`, `BladeCount`); pick a sensor and lens preset in Details, swap `Body`/`Lens` at runtime with `set` |
+| `physical_camera_component` | cinematic / physically accurate | `var Body : camera_body` (sensor mm, `ISO`, `ShutterSpeed` in seconds) + `var Lens : camera_lens` (`FocalLengthMillimeters`, `FStop`, `SqueezeFactor`, `BladeCount`, `FocusDistance : ?float` in cm, unset = no depth of field); pick a sensor and lens preset in Details, swap `Body`/`Lens` at runtime with `set`. `ISO` / `ShutterSpeed` change exposure only when the camera state's `PhysicalCameraWeight` is above 0.5 |
 | `camera_director_component` | picks the active camera and blends | `AddCamera` (below) |
 
-On the base class (so on all of them): `var NearClippingPlaneDistance : float`
-and `var FarClippingPlaneDistance : float`, both `@editable`; `<= 0.0` / `Inf` means
-"use defaults".
+On the base class (so on all of them): `NearClippingPlaneDistance`, an **optional**
+override in cm: `set Cam.NearClippingPlaneDistance = option{10.0}`; unset (`false`) uses the
+default. The far clipping plane is gone from Verse and Details until Epic reworks it.
 
 One component per class per entity, as everywhere in Scene Graph, so a rig that
 needs two views needs two child entities.
@@ -124,12 +126,14 @@ create them at runtime. Fields marked `var` can be retuned live with `set`.
 | `fort_boom_arm_camera_modifier` | swing around the pivot with the player's look input | `var BoomOffset : vector3` (rotation happens at the base, before the offset), `IsRotationAdditive`, `AutoRotateSettings` (`fort_auto_rotate_camera_modifier_settings`: `IsEnabled`, `Direction`, `WaitTime`, `DisableThreshold`, yaw / pitch), `BoomLengthInterpolationSettings`, max forward / backward interpolation factors |
 | `fort_offset_camera_modifier` | shift or turn the camera | `var TranslationOffset`, `var RotationOffset`, `OffsetSpace` (`fort_camera_offset_space.CameraSpace` / `PivotSpace` / `GlobalSpace`) |
 | `fort_collision_push_camera_modifier` | keep the camera out of walls | `var IgnoreEntities`, `var IgnoreEntitiesAndDescendants`, `var SafeLocationOffset`, `var CollisionSphereRadius`, push / pull interpolation settings |
-| `fort_dampen_translation_camera_modifier` | smooth movement, per axis | `var ForwardDampingFactor`, `var LeftDampingFactor`, `var UpDampingFactor`, `DampenSpace` (0.0 = no damping on that axis) |
-| `fort_dampen_rotation_camera_modifier` | smooth turning, per axis | `var YawDampingFactor`, `var PitchDampingFactor`, `var RollDampingFactor` |
 | `fort_set_translation_camera_modifier` | put the camera at a global position (replaces, does not offset) | `var Translation` |
 | `fort_set_rotation_camera_modifier` | point the camera in a global direction (replaces) | `var Rotation` |
 | `fort_panning_framing_camera_modifier` | keep targets in frame by turning in place | `var TargetEntities : [entity]float` (entity to weight), `CanYaw`, `CanPitch`, framing position, dead zone and damping fields |
 | `fort_dolly_framing_camera_modifier` | keep targets in frame by sliding sideways (and up / down) | the same framing fields, `CanMoveHorizontally`, `CanMoveVertically` |
+| `fort_field_of_view_camera_modifier` (**Experimental**) | set the horizontal field of view by changing the lens focal length; orthographic cameras are unchanged | `FieldOfView` in radians (16:9 assumed, 1° to 179°) |
+
+The framing pieces also have `WeightedTargets` (`fort_weighted_target_entity`) next to
+`TargetEntities`; read both with `get_verse_api` before choosing one.
 
 Interpolation settings are subclasses of `fort_camera_value_interpolation_settings`
 (critical damper, IIR, double IIR, acceleration / deceleration, pop). Read the exact fields
@@ -151,7 +155,8 @@ MakeOrbitCamera(Cam : camera_component, Target : entity, BoomLength : float, Hei
     Stack := Cam.CameraModifiers
     array{Stack.AddModifier(Follow), Stack.AddModifier(Boom), Stack.AddModifier(Push)}
 
-# Fixed angle: follow the target, keep one viewing angle, sit back from it, smooth the move.
+# Fixed angle: follow the target, keep one viewing angle, sit back from it.
+# (The dampen piece that smoothed this rig was removed with no direct replacement: it now follows rigidly.)
 MakeFixedAngleCamera(Cam : camera_component, Target : entity, Look : rotation, Back : float) : []cancelable =
     Follow := fort_attach_to_entity_camera_modifier{}
     set Follow.TargetEntity = Target
@@ -160,12 +165,8 @@ MakeFixedAngleCamera(Cam : camera_component, Target : entity, Look : rotation, B
     set Aim.Rotation = Look
     Away := fort_offset_camera_modifier{OffsetSpace := fort_camera_offset_space.CameraSpace}
     set Away.TranslationOffset = vector3{Forward := -Back}
-    Smooth := fort_dampen_translation_camera_modifier{}
-    set Smooth.ForwardDampingFactor = 5.0
-    set Smooth.LeftDampingFactor = 5.0
-    set Smooth.UpDampingFactor = 5.0
     Stack := Cam.CameraModifiers
-    array{Stack.AddModifier(Follow), Stack.AddModifier(Aim), Stack.AddModifier(Away), Stack.AddModifier(Smooth)}
+    array{Stack.AddModifier(Follow), Stack.AddModifier(Aim), Stack.AddModifier(Away)}
 
 # Fixed point: the camera stays where it is placed and turns to keep the target in frame.
 MakeFixedPointCamera(Cam : camera_component, Target : entity) : cancelable =
@@ -176,15 +177,16 @@ MakeFixedPointCamera(Cam : camera_component, Target : entity) : cancelable =
 
 Keep every returned `cancelable`: cancelling one removes that piece, which is how you
 swap one camera mode for another. Don't name a local `Distance`: it clashes with the
-SpatialMath function (3588 / 3532). These compile against the digest; tune the numbers in
-a live session.
+SpatialMath function (3588 / 3532). These compiled against the digest before the dampen
+piece was removed (the fixed angle recipe has dropped it since); tune the numbers in a live
+session.
 
 `vector3` / `rotation` here are `/Verse.org/SpatialMath` (Forward/Left/Up), not
 the Temporary XYZ family. Mixing them is `movement_transforms`' classic bug.
 
 ### User-written modifiers
 
-Implement `modifier(camera_state)` and override `Evaluate`. Fields of `camera_state` are
+Implement `modifier(camera_state)` and override `Evaluate` — that is the only supported form now. Fields of `camera_state` are
 not `var`: build a new state with field overrides **first**, then the `CloneCameraState`
 constructor call (the other order is `Script error 3690`):
 
@@ -199,8 +201,9 @@ raise_camera_modifier := class(modifier(camera_state)):
 # Director.PostCameraModifiers.AddModifier(raise_camera_modifier{})
 ```
 
-Subclassing `camera_modifier` is the other form; the offline check flags its `Evaluate`
-override as inaccessible (3593), so compile it in UEFN before relying on it.
+Don't subclass `camera_modifier`: creator code can no longer subclass it (the offline check
+already flagged its `Evaluate` as inaccessible, 3593). Implement `modifier(camera_state)` as
+above.
 
 > [!NOTE] One user-written modifier moves the whole camera to the server
 > Verse does not run on the client yet. As soon as a stack holds one modifier that is not
@@ -222,7 +225,7 @@ my_cam := class<final_super>(perspective_camera_component):
         camera_transition{Blend := camera_mode_blend_pop{}, Duration := 0.0}
 ```
 
-Both hooks are `<transacts><decides>`. Blends (all `<concrete>`, all Experimental):
+Both hooks are `<transacts><decides>`. Blends (all `<concrete>`):
 `camera_mode_blend_pop{}` (instant cut), `_linear`, `_smoothstep`, `_smootherstep`,
 `_orbit{DrivingBlend := …}`. `camera_transition_initial_orientation` picks what the
 new camera inherits: `PreviousYawPitch`, `PreviousAbsoluteTarget`,
@@ -406,17 +409,18 @@ list_verse_types(digest="assets", name_filter="SM_")   # find the generated clas
 get_verse_api("<ClassName>")                            # confirm module + members
 ```
 
-Add it to an entity as an asset component through Epic `EntityToolset.AddComponent`
+Add it to an entity as an asset component through Epic `SceneGraphEditorSubsystem.AddComponent`
 (`editor_tools` covers class resolution); in Verse you query it with
 `Entity.GetComponent[mesh_component]` and toggle it via `enableable`.
 
 ### Verify
 
-1. `workspace_compile_verse` — expect **0 errors** and only 2304 warnings. The
-   offline LSP alone will not prove a camera rig builds.
+1. `workspace_compile_verse` — expect **0 errors**; a 2304 warning now only comes from a
+   name still marked `@experimental` (the field of view modifier). The offline LSP alone
+   will not prove a camera rig builds.
 2. Launch a session; the rig camera should take over on join (`Print` in the
    `AddCamera` success branch).
-3. Retune `BoomOffset` and the damping factors live and re-enter the session rather
+3. Retune `BoomOffset` and the interpolation settings live and re-enter the session rather
    than guessing numbers.
 
 ### Don'ts
@@ -431,7 +435,8 @@ Add it to an entity as an asset component through Epic `EntityToolset.AddCompone
 - In a custom `Evaluate`, field overrides go **before** `CloneCameraState<constructor>(InValue)` (3690).
 - Don't subclass `mesh_component`, and don't invent mesh class names — read them
   from the Assets digest.
-- Don't promise publishing while the digest marks these names `@experimental`.
+- Don't promise publishing for a name the digest still marks `@experimental` (the field of
+  view modifier); the rest of this page publishes.
 - Audio follows the active camera: sound is spatialized
   around the Scene Graph camera, not the player character — don't add listener workarounds.
 - Keep `using { /Fortnite.com/SceneGraphCameras }` in every camera file.

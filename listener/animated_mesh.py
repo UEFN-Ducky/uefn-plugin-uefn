@@ -178,7 +178,8 @@ def configure_animated_mesh(
             out["device_option_keys"] = sorted(settings.get("settings", {}).keys())
         except Exception as e:
             out["device_option_keys_error"] = str(e)
-        out["hint"] = "Set unmatched fields with Epic SetDeviceProperty (GetDeviceProperties for keys)."
+        out["hint"] = ("Set unmatched fields with Epic CreativeDeviceSubsystem.SetClassicDeviceOption "
+                       "(ListClassicDeviceOptions for names).")
     return out
 
 

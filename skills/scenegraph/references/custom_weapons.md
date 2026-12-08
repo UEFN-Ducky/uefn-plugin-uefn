@@ -46,12 +46,12 @@ on the player table and grants a fresh prefab each session.
 
 ## Author the prefab
 
-Over MCP: `ValkyrieToolset.PrefabToolset` `CreatePrefab`
+Over MCP: `EntityEditor.SceneGraphEditorSubsystem` `CreatePrefab`
 `{"folderPath": "SceneGraph/CustomWeapons", "assetName": "EP_CustomAR",
 "parentClass": {"refPath": "/Armory/_Verse/VNI/ArmoryRuntime.assault_rifle_template"}}`
 (`pistol_template`, `shotgun_template`, `sub_machine_gun_template` the same
 way). The prefab arrives with the template's components; change values and the
-mesh with EntityToolset on its `rootEntity`, then `ApplyPrefabEdits` +
+mesh with SceneGraphEditorSubsystem on its `rootEntity`, then `ApplyPrefabEdits` +
 `save_asset` (`custom_items` **Build it over MCP** has the calls; text,
 category and rarity work the same). By hand: Content Drawer → right-click →
 **Entity Prefab** → template picker → **template**. Name it with the `EP_`

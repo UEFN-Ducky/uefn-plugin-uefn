@@ -56,7 +56,7 @@ identical failure is not a cue to call `wire_verse_device_array` again.
 `Assets.digest.verse` updating (or `list_verse_types` listing a new class) does
 **not** mean the live Verse VM has linked that class.
 
-Epic `ValkyrieToolset.EntityToolset` add-component (via `unreal__call_tool`) can still fail with:
+Epic `EntityEditor.SceneGraphEditorSubsystem` add-component (via `unreal__call_tool`) can still fail with:
 
 ```
 create_asset_component_from_asset_path failed for '…'. The asset must live in
@@ -65,19 +65,19 @@ the PROJECT's own content (it needs a digest-generated Verse class) — Fortnite
 ```
 
 even after the digest is correct. That needs **another Verse build** (and the
-10054 wait), not a retry of the EntityToolset add-component call and not a digest edit.
+10054 wait), not a retry of the SceneGraphEditorSubsystem add-component call and not a digest edit.
 
 ## `VERSE_DEAD_*` components
 
-The EntityToolset add-component call can return a broken component:
+The SceneGraphEditorSubsystem add-component call can return a broken component:
 
 - `class`: `VERSE_DEAD_Prefabs-Chunks-…`
 - `class_path`: `/Engine/Transient.VERSE_DEAD_…`
 
 That is a stale class after a VM relink. Check `class_path` on every result.
 
-Recover: `reload_listener` → wait for it → destroy the temp entity (EntityToolset) → recreate
-the entity → add the component again (EntityToolset). Do not keep attaching to the dead
+Recover: `reload_listener` → wait for it → destroy the temp entity (SceneGraphEditorSubsystem) → recreate
+the entity → add the component again (SceneGraphEditorSubsystem). Do not keep attaching to the dead
 component.
 
 ## Digest deadlock (9002 → 9000 cascade)
@@ -112,20 +112,20 @@ the Verse side, in this order:
    they resolve, because the classes exist in the regenerated digest.
 
 After step 4, a fresh digest still does not mean the VM relinked. If
-the EntityToolset add-component call rejects a class that `list_verse_types` already shows,
+the SceneGraphEditorSubsystem add-component call rejects a class that `list_verse_types` already shows,
 build once more — do not retry the attach in a loop.
 
 ## Prefabs and linking
 
 `create_prefab_from_entities` saves the asset immediately. Its Verse class
 appears in `Assets.digest.verse` only after the next Verse build, and is
-usable by EntityToolset add-component / `using` only after the VM relinks (another
+usable by SceneGraphEditorSubsystem add-component / `using` only after the VM relinks (another
 build if the first one only refreshed the digest).
 
 Prefab packaging is five serial calls, **one per assistant message**:
-Epic `ValkyrieToolset.EntityToolset` via `unreal__call_tool` (tool names from
-`unreal__describe_toolset`): create root entity → create child entity → add component →
-`create_prefab_from_entities` → destroy the temp instance (EntityToolset). The removed
+Epic `EntityEditor.SceneGraphEditorSubsystem` via `unreal__call_tool` (tool names from
+`unreal__describe_toolsets`): create root entity → create child entity → add component →
+`create_prefab_from_entities` → destroy the temp instance (SceneGraphEditorSubsystem). The removed
 Ducky entity tools no longer exist.
 `save_directory` every 5–10 prefabs. Never `execute_python` loops that
 package many prefabs in one script — that freezes UEFN.
@@ -146,8 +146,8 @@ The toggle only changes where your sessions run; the compiler and digests are th
 
 "Error getting text contents of snippet `…/Verse/X/file.verse`" — the file was deleted on
 disk while UEFN was open. Put it back, then delete it through Epic
-`VerseToolset.VerseToolset.Delete` (it tells the build), or restart UEFN. Epic
-`VerseToolset.WriteFile` / `Delete` keep the build's file list right.
+`SolarisEditor.VerseSourceEditorSubsystem.Delete` (it tells the build), or restart UEFN. Epic
+`SolarisEditor.VerseSourceEditorSubsystem` `WriteFile` / `Delete` keep the build's file list right.
 
 ## Asset redirectors into Verse
 

@@ -42,7 +42,7 @@ save_current_level()
 - Device memory scales with the animation sets it references. Point it at baked
   clips you ship, not at a whole imported pack.
 - If `configure_animated_mesh` reports a field it could not match, it returns the
-  device's real option keys — set those with Epic `DeviceToolset` `SetDeviceProperty`.
+  device's real option keys — set those with Epic `CreativeDeviceSubsystem` `SetClassicDeviceOption`.
 
 ### Scene Graph `PlaySkeletalAnimation` (Experimental)
 

@@ -82,7 +82,7 @@ When `epic_mcp_online`, Epic also edits tables in the editor:
 `AddKey`, `GetKeys`, `SetKeys`, `ListRows`, `RemoveRow`, `RenameRow`,
 `ImportFile`, `Diff`). The `editor_toolset.toolsets.data_table` / `curve_table` names fail
 now. Prefer them for single-row edits (`SetRows`) over a full
-`fill_data_table_from_json`; `unreal__describe_toolset` first for argument names.
+`fill_data_table_from_json`; `unreal__describe_toolsets` first for argument names.
 
 ## Reference files
 

@@ -151,10 +151,10 @@ Agent := Args(0)
 HeldSeconds := Args(1)
 ```
 
-Note: `/UnrealEngine.com/Temporary/SpatialMath` `GetYawPitchRollDegrees()` returns
-an **array** `[]float` (index with failable `YPR[0]` inside an `if`), while the
-`/Verse.org/SpatialMath` overload returns `tuple(float, float, float)` (`YPR(0)`).
-Check which one your `using` brings in.
+Note: `/UnrealEngine.com/Temporary/SpatialMath` (deprecated) `GetYawPitchRollDegrees()`
+returns an **array** `[]float` (index with failable `YPR[0]` inside an `if`), while the
+`/Verse.org/SpatialMath` one returns `tuple(float, float, float)` (`YPR(0)`). New code uses
+the latter (`spatial_math_migration`).
 
 ### Arithmetic & comparison
 
@@ -173,6 +173,10 @@ Check which one your `using` brings in.
   `ConcatenateMaps` are compiler intrinsics that the digests do not list but that
   compile fine. Never name your own bindings after these functions (`Distance := …`
   is E3588).
+- Bit shifts (intrinsics, `<decides>`): `BitShiftLeft[Value, Count]` and
+  `BitShiftRight[Value, Count]` — square brackets (parentheses are error 3511). A negative
+  count **fails**, so call them in a failure context (`if (Mask := BitShiftLeft[1, Bit]):`); an overflowing shift is a runtime error. Use them for packed flags
+  in one saved `int`, not for maths a `*` / `Floor[]` already does.
 
 ```verse
 TempH := Max(0.0, Health - Damage)
@@ -198,10 +202,13 @@ line**, which is E3509 when assigned to `[]int`.
 
 ### Math/spatial types (from the digests)
 
-`vector3{X:=, Y:=, Z:=}`, `rotation`, `transform`, `vector2` for UI sizes — the
-legacy `/UnrealEngine.com/Temporary/SpatialMath` types that devices and
-`fort_character` use (`Char.GetTransform().Translation`, a one-off `TeleportTo`).
-Scene Graph entities use `/Verse.org/SpatialMath` (`vector3{Forward, Left, Up}`)
-and move **only** with keyframes (scenegraph `movement_transforms`); `MoveTo` is
-never used. `FromVector3` converts between the two. Exact members live in
-`UnrealEngine.digest.verse` — search before using.
+**New code: `/Verse.org/SpatialMath`** — `vector3{Forward, Left, Up}`, `rotation`,
+`transform`; Scene Graph entities have always used it, and Epic APIs now take it too
+(`TeleportTo`, `Respawn(Transform)`, `SpawnProp`). The legacy
+`/UnrealEngine.com/Temporary/SpatialMath` (`vector3{X:=, Y:=, Z:=}`) is deprecated; keep it
+only where an API has no new overload yet (`fort_character.GetTransform()`, which
+Epic's guide gives no new form; `creative_prop.TeleportTo` until UEFN 45) and convert with `FromVector3` / `FromTransform`. `vector2` /
+`vector2i` (UI sizes) live in `/UnrealEngine.com/Temporary/UI`. Mapping, sign rule and
+overloads: `spatial_math_migration`. Entities move **only** with keyframes (scenegraph
+`movement_transforms`); `MoveTo` is never used. Exact members live in the digests — search
+before using.

@@ -166,7 +166,7 @@ GrantUnarmed(Agent:agent):void =
 
 Pair with a placed **First Person Camera** Creative device
 (`gameplay_camera_first_person_device` in the Fortnite digest). Place via Epic
-`DeviceToolset` `PlaceDevice` — never `spawn_actor(actor_class="gameplay_camera_first_person_device")`.
+`ListDeviceAssets` → `AddToSceneFromAsset` — never `spawn_actor(actor_class="gameplay_camera_first_person_device")`.
 Details: `skill_read_subskill("uefn", "creative_devices")`.
 
 ### Stock guns (copy these class names)

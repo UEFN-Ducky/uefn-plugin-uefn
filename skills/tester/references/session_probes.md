@@ -24,8 +24,8 @@ from sim + harness. Never retry a probe or `reload_listener` to make it work.
 - `actor_state_diff(before_json, after_json, epsilon)` — movement/teleport deltas in uu.
 
 Snapshot/diff may *see* scale on a Fortnite Creative device. Do not "fix" that
-by writing actor scale — it breaks buttons/triggers/volumes. Resize via Details
-`SetDeviceProperty` (Width/Height/zone) only.
+by writing actor scale — it breaks buttons/triggers/volumes. Resize via
+`SetClassicDeviceOption` (Width/Height/zone) only.
 
 ## Pattern for movement checks
 

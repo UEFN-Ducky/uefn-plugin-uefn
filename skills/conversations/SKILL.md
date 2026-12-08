@@ -5,7 +5,7 @@ description: "UEFN LLM conversations: AI-powered NPCs that talk to players by vo
 license: MIT
 metadata:
   label: "UEFN Conversations (AI NPCs that talk)"
-  version: 1
+  version: 2
   managed_by: uefn-ducky
   author: UEFN-Ducky
   copyright: Copyright 2026 Mindful Path Company, LLC
@@ -26,7 +26,7 @@ Two parts make one talking NPC, and each has its own place:
 | You want | Where | Page |
 |---|---|---|
 | Who it is: personality, what it knows, how it talks | Editor: NPC Character Definition → **Persona Modifier** → Character Facts | `setup`, `persona_prompts` |
-| Its voice, face animation, what happens when it is interrupted | Editor: Persona Modifier | `setup` |
+| Its voice, face animation, what happens when it is interrupted, the language model | Editor: Persona Modifier | `setup` |
 | Its name on screen | Editor: **UI Modifier** → Display Name | `setup` |
 | How it looks | Editor: Cosmetic modifier (a Fortnite character brings its own voice and personality) | `setup` |
 | Try replies without starting a session | Editor: **Edit in Prompt Editor** | `setup` |
@@ -91,6 +91,7 @@ An NPC walks with `npc_actions_component` (`NavigateTo`): that is the character'
 
 ## Limits to tell the person
 
+- **The model:** `gemma-4-26b-npc-v1` (Gemma 4 26B A4B fine-tuned for NPC dialogue) replaces `gemini-3.1-flash-lite`, which retires from Conversations on **Feb 28 2027**; on Mar 1 2027 every island still on it switches automatically. Pick the model in the **model dropdown on the Persona Modifier**. Personas, prompts, Verse and structs carry over, but replies differ: re-test every persona in the Prompt Editor on the new model and adjust the text (`setup`, `persona_prompts`). Epic measured faster replies (about 1 s median vs 1.8 s) and fewer structured-output errors; real latency still varies.
 - Replies are in English only.
 - Players need voice chat on. A child's account needs the parental control for AI features turned on.
 - One persona per character definition. Not available on brand islands.

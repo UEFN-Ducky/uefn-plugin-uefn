@@ -1,5 +1,5 @@
 ---
-description: "Verse compiler error catalogue — every Script error code agents actually hit (3512 no_rollback, 3582 divergent initialiser, 3593 internal module, 3588 ambiguous identifier, 3104, 3506, 3509, 3524, 3511, 3514, 3100, 3000, 3502, 9002, plus the older-build ability / event changes and the changes: weak_map cap 6, asset-module accessibility, SendUp no_rollback, Self in initializers, LSP false positives, quest API renames) with the real cause and a compiling fix"
+description: "Verse compiler error catalogue — every Script error code agents actually hit (3512 no_rollback, 3582 divergent initialiser, 3593 internal module, 3588 ambiguous identifier, 3104, 3506, 3509, 3524, 3511, 3514, 3100, 3000, 3502, 9002, plus the older-build ability / event changes and the changes: weak_map cap 6, asset-module accessibility, SendUp no_rollback, Self in initializers, LSP false positives, quest API renames, and the Dec 5 2026 update breaks: SK_ mesh → _asset (3509), UI / Map module clash (3588), vector2 Distance ambiguity, first over a generator in set or a map key (3502), persisted vector3 retype (V3645), private loot pool fields, perception handles, removed camera names) with the real cause and a compiling fix"
 metadata:
   order: 3
   label: "Compile errors — code → cause → fix"
@@ -42,6 +42,25 @@ When the two disagree, the `workspace_compile_verse` result is the truth.
 | 3512 "This first has the 'decides' effect" | `first(…){…}` over an **array** outside a failure context (it fails when empty) | call it in an `if`, or from a `<decides><transacts>` function |
 | 3600 "Object archetype must initialize data member Categories" | raw `quest` + `has_quest_presentation` without `Categories` | pass `Categories := array{}` (`sys_quests`) |
 | (no error, can't build) `has_icon.Icon` has no default | every category, presented quest and reward needs a texture | pass `Icon := Textures.T_X` from an imported texture at construction |
+
+### Errors after the Dec 5 2026 update (UEFN 44)
+
+From Epic's release notes and upgrade notes (not probed here); the fix column is what the
+notes prescribe.
+
+| Error | Cause | Fix |
+|-------|-------|-----|
+| **3509** on a skeletal mesh name (`SK_Hero`) | Project Settings → Verse → *Use Skeletal Meshes as Mesh Components* is on (default for new projects, can't be turned off): `SK_Hero` is now the **mesh component**, the asset is `SK_Hero_asset` | add `_asset` wherever the code means the asset (scenegraph `components`) |
+| **3588** ambiguous identifier on `UI` (or on something inside it) | `/Verse.org/SceneGraph` now has a `UI` module, and your project has a module or folder named `UI` | qualify yours with the project path (`(/YourProject/UI:)my_widget`), or rename the folder (`modules`) |
+| **3588** / does not compile on `Map` in a file that imports `/Fortnite.com/UI` | the new `/Fortnite.com/UI/Map` module clashes with a project definition named `Map` (or a `UI` module) | rename yours (`ArenaMap`) or qualify it (`map_api`) |
+| ambiguous call on `Distance` (or another `vector2` function) | the file imports `/UnrealEngine.com/Temporary/UI` **and** `/UnrealEngine.com/Temporary/SpatialMath`; `vector2` moved to UI | drop the old SpatialMath import, or `(/UnrealEngine.com/Temporary/UI:)Distance(A, B)` (`spatial_math_migration`) |
+| **3502** on `set Y = first{X : Xs}` or `map{first{X : Xs} => 1}` | a `first` over a generator alone can now fail, so it can't sit on the right of `set` or be a map key | bind it first: `Value := first{X : Xs}`, then `set Y = Value` / `map{Value => 1}` |
+| **V3645** when a persisted field changes from the old to the new `vector3` | published persistable types can't change type; persisted `vector3` keeps `/UnrealEngine.com/Temporary/SpatialMath` until Epic's migration release | keep the old type on persisted fields for now; convert at use with `FromVector3` |
+| 3506 / access error on `Options` (`weighted_loot_pool`) or `SourceLootPools` (`basic_lootable_component`) | both are private now | `AddOption` / `GetOptions()`; `AddLootPool` / `RemoveLootPool[]` / `GetLootPools()` (`sys_loot_pools`) |
+| 3509 on `Event.DetectedEntity` used as an `entity`; `GetCurrentSightData` unknown on a detector component | perception events carry handles | `Event.DetectedEntity.GetEntity[]`, `Event.Emitter.GetComponent[]`, `Event.Detector.GetCurrentSightData[Event.Emitter]`; `GetRepresentedEntity` returns `MakeEntityHandle(E)` (scenegraph `perception`) |
+| 3506 `Contributors` on `health_adjustment_context` | renamed | `Participants` (`sys_health_pipeline`) |
+| 3506 `FarClippingPlaneDistance`, `fort_dampen_translation_camera_modifier`, `fort_dampen_rotation_camera_modifier` | removed | drop them; `NearClippingPlaneDistance` takes `option{Value}` (scenegraph `cameras`) |
+| "LogEntity: Error: The component(…) belongs to entity(…)" in the log | a component added to (or moved to) an entity that didn't create it | construct a new component for that entity; this will fail outright later (scenegraph `components`) |
 
 ### 3512 — "calls a function that has the 'no_rollback' effect, which is not allowed by its context" (39 hits)
 
@@ -292,7 +311,7 @@ A function-typed **parameter** passed to `Subscribe` on an interface-typed
 ### 3000 — "Error getting text contents of snippet `…/Verse/X/file.verse`"
 
 A `.verse` file was deleted on disk while UEFN was open; the build still lists it. Put
-the file back, then delete it through Epic `VerseToolset.VerseToolset.Delete` (it
+the file back, then delete it through Epic `SolarisEditor.VerseSourceEditorSubsystem.Delete` (it
 tells the build), or restart the editor. Verified.
 
 ### 3509 (variant) — "The assignment's left hand expression type … cannot be assigned to"

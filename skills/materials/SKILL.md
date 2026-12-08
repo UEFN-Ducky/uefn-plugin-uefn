@@ -45,7 +45,7 @@ carpet, tile) uses a Wang tile atlas and master: `skill_read_subskill("materials
 
 0. **Epic first:** `ducky_get_status` → when `epic_mcp_online` use
    `EditorToolset.MaterialToolset` (and `EditorToolset.MaterialInstanceToolset`) via
-   nested `unreal__*`. 5+ graph ops → ProgrammaticToolset `execute_tool_script`.
+   nested `unreal__*`. 5+ graph ops → one Epic `PythonScriptingTools.execute_python` script of `await call_tool(…)`.
 1. **Listener second — discover:** `list_uefn_material_expression_classes` (build-aware).
 2. **Listener second — create/inspect:** `create_material`, `create_material_instance`,
    `duplicate_material`, `get_material_info`, `list_material_expressions`,

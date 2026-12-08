@@ -1,10 +1,10 @@
 ---
-description: "UEFN UMG palette — Verse UI Kit widgets first, classes ListWidgetClasses actually returns, slot type, Custom Button events, and classes AddWidget rejects (preset Loud/Quiet/Regular buttons)"
+description: "UEFN UMG palette — Verse UI Kit widgets first, classes ListWidgetClasses actually returns, slot type, Custom Button events, and classes CreateAndAddWidget rejects (preset Loud/Quiet/Regular buttons)"
 metadata:
   order: 66
   label: "UMG palette"
   default_enabled: false
-  load_condition: "Choosing a UMG widget class, or AddWidget rejected a class name"
+  load_condition: "Choosing a UMG widget class, or CreateAndAddWidget rejected a class name"
 ---
 
 ## UMG palette
@@ -47,11 +47,11 @@ Project User Widgets also appear (`UW_Shop_OfferRow_C`). Nest those by class nam
 
 ### Text
 
-The palette text class is `/Game/Valkyrie/UMG/UEFN_TextBlock.UEFN_TextBlock_C`. `Text`, `TextBlock`, and `UEFNTextBlockBase` all resolve to it. AddWidget alone cannot construct it ("classe non prise en charge"), so `add_widget_to_tree` and `build_widget_tree` add a placeholder Image and swap it with `ReplaceWidgetWithTemplate`. The name and slot are kept. Raw toolset calls must do the same two steps.
+The palette text class is `/Game/Valkyrie/UMG/UEFN_TextBlock.UEFN_TextBlock_C`. `Text`, `TextBlock`, and `UEFNTextBlockBase` all resolve to it. Epic's `CreateAndAddWidget` alone cannot construct it ("classe non prise en charge"), so `add_widget_to_tree` and `build_widget_tree` add a placeholder Image and swap it with `ReplaceWidgetWithTemplate`. The name and slot are kept. Raw toolset calls must do the same two steps.
 
-### AddWidget rejects these
+### CreateAndAddWidget rejects these
 
-Do not pass them. The tool raises before the editor call:
+Do not pass them to `CreateAndAddWidget` or the Ducky widget tools. The Ducky tools raise before the editor call:
 
 - Other text classes: `CommonTextBlock`, `RichTextBlock`, `UIFrameworkTextBlock`, `VerseFortniteUIFrameworkTextBlock`. Use `Text`.
 - Preset buttons: `LoudButton`, `QuietButton`, `RegularButton`, and `VerseFortniteUIFrameworkButton_Loud` / `_Quiet` / `_Regular`. We never use them — every button is a custom one: a kit button, or `CustomButton` when the project has no kit.
