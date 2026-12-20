@@ -1,0 +1,13 @@
+{
+  "sources": [
+    {
+      "pack": "verse-reference",
+      "repo": "magnusenebakk-epic/verse-skill",
+      "ref": "main",
+      "pages_dir": "reference",
+      "credit": "Magnus Enebakk (@enebz2)",
+      "label": "Verse Reference (Magnus Enebakk)",
+      "description": "Detailed Verse language and UEFN API reference by Magnus Enebakk (@enebz2), pulled from magnusenebakk-epic/verse-skill: failure and effects rules, containers, classes, concurrency, persistence, Scene Graph and Fortnite APIs, client prediction, error codes and gotchas. Read a page here when the verse skill's short rule does not settle the case."
+    }
+  ]
+}

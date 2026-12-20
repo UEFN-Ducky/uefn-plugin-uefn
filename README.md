@@ -27,6 +27,10 @@ Before a release, install the readable and the compiled zip into a throwaway Duc
 
 Parts of the `verse` skill draw on [verse-skill](https://github.com/magnusenebakk-epic/verse-skill) by **Magnus Enebakk (@enebz2)**. That includes the `predicts` page, which is based on his client-prediction, effects and input references. Thank you, Magnus.
 
+## Upstream skill packs
+
+Skill packs from other repos are listed in [`upstream-skills.json`](upstream-skills.json), one entry each. Once a day the `sync upstream skills` workflow (shared, in [UEFN-Ducky/plugin-build](https://github.com/UEFN-Ducky/plugin-build/tree/main/upstream_skills)) checks each listed repo for a new commit. When one moved, it copies that pack into `skills/<pack>/` (credit in its header, commit in `UPSTREAM.json`) and runs the security gate. Hidden characters, homoglyphs, HTML, encoded blobs and injection phrasing block the update. Shell commands, tool names and unknown links are flagged. Then it opens or updates the `upstream-skills` pull request. Review it, merge it, then release to the Store. To pull from another repo, add an entry. To pull now, run the workflow by hand.
+
 ## License
 
 MIT. Copyright (c) 2026 Mindful Path Company, LLC. See [LICENSE](LICENSE).

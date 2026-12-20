@@ -10,6 +10,8 @@ import pytest
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 PACKS = sorted(p for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
 REFS = sorted(r for p in PACKS for r in (p / "references").glob("*.md"))
+# Packs pulled from other repos (upstream-skills.json): their text is the author's, not ours to edit.
+UPSTREAM = {p.name for p in PACKS if (p / "UPSTREAM.json").is_file()}
 LINK = re.compile(r"skill_read_subskill\(\s*(?:pack_id=)?[\"']([\w-]+)[\"']\s*,\s*(?:subskill_id=)?[\"']([\w-]+)[\"']")
 
 
@@ -61,7 +63,8 @@ RELEASE = re.compile(r"(?<![\d.\w])v?(?:3[89]|4[0-9])\.(?:\d{2}|x)(?!\d|\.\d)"
 
 def test_no_skill_or_template_names_a_fortnite_release():
     root = SKILLS.parent
-    files = [*SKILLS.rglob("*.md"), *(root / "templates").rglob("*.verse"), root / "plugin.json"]
+    own = [f for f in SKILLS.rglob("*.md") if f.relative_to(SKILLS).parts[0] not in UPSTREAM]
+    files = [*own, *(root / "templates").rglob("*.verse"), root / "plugin.json"]
     named = []
     for f in files:
         for number, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):

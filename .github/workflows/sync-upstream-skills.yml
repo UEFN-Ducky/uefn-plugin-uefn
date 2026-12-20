@@ -1,0 +1,17 @@
+# Copies the skill packs listed in upstream-skills.json into skills/ once a day, through the
+# security gate, and opens one pull request when anything changed. The steps live in
+# UEFN-Ducky/plugin-build (upstream_skills/README.md there).
+name: sync upstream skills
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    uses: UEFN-Ducky/plugin-build/.github/workflows/sync-upstream-skills.yml@main
