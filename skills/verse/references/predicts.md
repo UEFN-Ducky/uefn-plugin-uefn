@@ -484,7 +484,7 @@ installed digest before you build.
 ### Further reading
 
 - Epic: [Execute Client-Side Verse with Predicts](https://dev.epicgames.com/documentation/fortnite/execute-clientside-verse-with-predicts-in-fortnite) — the source of this page's tables and examples.
-- Open-source Verse skill by Magnus Enebakk: [magnusenebakk-epic/verse-skill](https://github.com/magnusenebakk-epic/verse-skill) —
+- Credit: this page draws on the open-source Verse skill by Magnus Enebakk (@enebz2): [magnusenebakk-epic/verse-skill](https://github.com/magnusenebakk-epic/verse-skill) —
   [`reference/apis/client-prediction.md`](https://github.com/magnusenebakk-epic/verse-skill/blob/main/reference/apis/client-prediction.md)
   (what runs where, a compiled hover-pad example),
   [`reference/language/effects.md`](https://github.com/magnusenebakk-epic/verse-skill/blob/main/reference/language/effects.md) (`<predicts>` compile rules and the marked-API table) and

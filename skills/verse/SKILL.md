@@ -14,6 +14,8 @@ metadata:
 
 # Verse — writing code for UEFN
 
+Credit: parts of this skill draw on [verse-skill](https://github.com/magnusenebakk-epic/verse-skill) by Magnus Enebakk (@enebz2).
+
 Source files are read and written with `workspace_*` (offline OK). In-editor build /
 file ops when Epic MCP is online: Epic's tools (`BuildAll`, …).
 Placing devices and wiring `@editable` refs is **serial** — one heavy editor call per

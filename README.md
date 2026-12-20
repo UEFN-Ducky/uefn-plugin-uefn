@@ -6,8 +6,6 @@ Since 1.1.0 this one plugin replaces UEFN Animation, Level Design, Materials, Mo
 
 Tests: `py -m pytest -q --import-mode=importlib backend`
 
-Further Verse reading the skills link to: the open-source [verse-skill](https://github.com/magnusenebakk-epic/verse-skill) by Magnus Enebakk (client prediction, effects and input pages; the `verse` skill's `predicts` page points at them).
-
 Desktop plugin for [UEFN-Ducky](https://github.com/UEFN-Ducky/UEFN-Ducky) (`uefn`).
 Install or update from **Settings → Store** in the app — do not install from a zip by hand.
 
@@ -24,6 +22,10 @@ py scripts/build_zip.py                            # readable zip (release.py --
 Builds go only through the UEFN Ducky build engine (the UEFN-Ducky checkout next to this repo, or `DUCKY_REPO`), never Nuitka or zig by hand. The engine builds for every x86-64 CPU and then disassembles the backend: it refuses a build with AVX, AVX-512, BMI or any other instruction some PCs lack, and so does the Store on upload. Skills and `assets/` ship as files and load in both builds.
 
 Before a release, install the readable and the compiled zip into a throwaway Ducky and check both register the same tools and workflow nodes, and that they still work after the plugin reloads. After it, check the download with the start-up license check (signature, id and version, compiled), not only the signature.
+
+## Credits
+
+Parts of the `verse` skill draw on [verse-skill](https://github.com/magnusenebakk-epic/verse-skill) by **Magnus Enebakk (@enebz2)**. That includes the `predicts` page, which is based on his client-prediction, effects and input references. Thank you, Magnus.
 
 ## License
 
