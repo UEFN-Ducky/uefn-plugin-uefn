@@ -31,7 +31,8 @@ Don't invent names.
   Fortnite's own controls: the player still jumps or fires. Block those another way
   (stasis, disabling the item) while a menu is open.
 - **Server only:** the events are delivered on the server. Expect network delay; this is not
-  a client-predicted control path.
+  a client-predicted control path. For input that must feel instant, subscribe a
+  `<predicts>` method to `/Verse.org/Input` events instead (`skill_read_subskill("verse", "predicts")`).
 - **Move:** the `Left` value of the Move action is **positive when the player moves right**
   (the opposite of what `Left` suggests). Negate it before you treat it as a SpatialMath
   Left offset.

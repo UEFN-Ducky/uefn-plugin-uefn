@@ -1,5 +1,5 @@
 ---
-description: "What is new or changed in Verse, and the names that do not exist — first verse_digest_changes() for the installed build, then the rules agents get wrong: chat channels, Unarmed, marketplace, LLM NPCs, ability templates, held items, UMG event fields, text chat, subscribable events, quests (Progression API), health and damage pipeline, clock / timer, Last[], has_tags, vehicle fuel, pointer input, loot pools (AddOption / AddLootPool accessors), perception handles, camera modifier pieces (dampen modifiers and far clipping gone), day sequence device, SpatialMath migration (X/Y/Z → Forward/Left/Up), Map API, health pipeline publishable (pools in code, Participants), BitShiftLeft / BitShiftRight, first over a generator, skeletal mesh _asset rename, UI module clash, entity names, Scene Graph input and navigation"
+description: "What is new or changed in Verse, and the names that do not exist — first verse_digest_changes() for the installed build, then the rules agents get wrong: client prediction (<predicts>, dictate), chat channels, Unarmed, marketplace, LLM NPCs, ability templates, held items, UMG event fields, text chat, subscribable events, quests (Progression API), health and damage pipeline, clock / timer, Last[], has_tags, vehicle fuel, pointer input, loot pools (AddOption / AddLootPool accessors), perception handles, camera modifier pieces (dampen modifiers and far clipping gone), day sequence device, SpatialMath migration (X/Y/Z → Forward/Left/Up), Map API, health pipeline publishable (pools in code, Participants), BitShiftLeft / BitShiftRight, first over a generator, skeletal mesh _asset rename, UI module clash, entity names, Scene Graph input and navigation"
 metadata:
   order: 2
   label: "What changed, and names that do not exist"
@@ -21,6 +21,15 @@ and this page is written by hand.
 
 Below: one rule per feature, with the page that has the code. Names marked "does not
 exist" were copied from Epic pages or guessed by agents and fail with E3506.
+
+### Client prediction
+
+- **`<predicts>`**: chosen member functions run on the player's client right away and on
+  the server too, so input, movement, sound and particles respond with no round trip.
+  Only input events (`GetPlayerInput[P].GetInputEvents(Action)`) and component
+  `TickEvents.PrePhysics` / `PostPhysics` start it; fields it touches are `<predicts>`;
+  rewards, damage and device calls go in `dictate:` (server only). Off when Enable Physics
+  (Beta) is on. → `predicts`
 
 ### Spatial maths and maps
 

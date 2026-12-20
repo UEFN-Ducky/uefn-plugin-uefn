@@ -27,6 +27,11 @@ largest source of real compile errors in agent sessions (E3512, 39 of 113).
 | `<suspends>` | **Async**: may `Sleep`, `Await`, run across frames. May call anything. | **No** | `OnBegin`, game loops, anything time-based (see `async`) |
 | `<varies>` | Documented by Epic (same input may give different output, no mutation). Not used by any digest declaration; you will not need it. | – | – |
 
+`<predicts>` is separate from this table: it makes a member function also run on the
+player's client (input events, component ticks), with server-only work in `dictate:`. It
+changes no rule above — a predicted function called in an `if` still needs `<decides>`
+(plus `<transacts>` if it writes). → `predicts`
+
 Access specifiers share the `<>` slot and come first: `<public> <private>
 <internal> <protected>`, plus `<override> <final> <native> <constructor>`.
 

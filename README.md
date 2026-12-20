@@ -6,6 +6,8 @@ Since 1.1.0 this one plugin replaces UEFN Animation, Level Design, Materials, Mo
 
 Tests: `py -m pytest -q --import-mode=importlib backend`
 
+Further Verse reading the skills link to: the open-source [verse-skill](https://github.com/magnusenebakk-epic/verse-skill) by Magnus Enebakk (client prediction, effects and input pages; the `verse` skill's `predicts` page points at them).
+
 Desktop plugin for [UEFN-Ducky](https://github.com/UEFN-Ducky/UEFN-Ducky) (`uefn`).
 Install or update from **Settings → Store** in the app — do not install from a zip by hand.
 

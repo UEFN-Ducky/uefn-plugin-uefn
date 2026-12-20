@@ -5,7 +5,7 @@ description: "Writing Verse source — syntax, effects (no_rollback/transacts/de
 license: MIT
 metadata:
   label: UEFN Verse
-  version: 62
+  version: 63
   managed_by: uefn-ducky
   author: UEFN-Ducky
   copyright: Copyright 2026 Mindful Path Company, LLC
@@ -23,7 +23,7 @@ message, never `_v2` copies of a device (`skill_read_subskill("uefn", "verse_dev
 
 1. **Our architecture is the spine.** Every system is its own folder and pack; players, currency, XP, playtime, inventory and saves come from our packs, and game modes consume `player_manager` `?option` slots — never a second registry, wallet or save table. → `sys_architecture`
 2. **Scene Graph, always.** Anything the code creates, moves, shows, hides or animates at runtime is an entity / Entity Prefab; devices only for features Fortnite provides; `creative_prop` only for Fortnite physics props (`physics` skill), never moved or hidden from Verse. → scenegraph SKILL.md
-3. **Motion is keyframed, always — no `MoveTo`, ever.** Every runtime move of an entity — door, lift, platform, spin, bob, projectile, one glide, a chaser, a pet — is `keyframed_movement_component`: `SetKeyframes`, then `Play()`. Never `SetGlobalTransform` / `TeleportTo` in a loop. Place once → `SetGlobalTransform`; follow → `SetOrigin`; carry a player → a keyframed platform they stand on; characters → animation assets. → scenegraph `movement_transforms`
+3. **Motion is keyframed, always — no `MoveTo`, ever.** Every runtime move of an entity — door, lift, platform, spin, bob, projectile, one glide, a chaser, a pet — is `keyframed_movement_component`: `SetKeyframes`, then `Play()`. Never `SetGlobalTransform` / `TeleportTo` in a loop — the one exception is a `<predicts>` tick that moves an entity from player input or your own predicted maths (→ `predicts`). Place once → `SetGlobalTransform`; follow → `SetOrigin`; carry a player → a keyframed platform they stand on; characters → animation assets. → scenegraph `movement_transforms`
 4. **No lag.** Events over polling; every loop waits; per-tick work is pure state, visuals ~10 Hz; pool entities, share materials; build arrays with `for`, never `+=` in a loop; HUD updates on change; saves on change. → `runtime_pitfalls`
 5. **Everything stops when its owner goes.** Per-player loops race a stop event signalled on leave and elimination; cleanup in `defer`; never `branch` at the end of `OnBegin`. → `async`
 6. **One house code style** — our templates' style. → `code_style`
@@ -55,6 +55,7 @@ message, never `_v2` copies of a device (`skill_read_subskill("uefn", "verse_dev
 | Scores, kills, streaks, leaderboards, king of the hill | `sys_scoring` |
 | Analytics events, funnels, accolades | `sys_analytics` |
 | Input triggers, held keys, Register/Unregister per player | `sys_input_devices` |
+| Instant response to input on the client: Verse-driven vehicles, drones, swarms, knockback, instant pads / sounds / VFX, `<predicts>` / `dictate` | `predicts` |
 | Anything that loops, waits, races or must stop | `async`, `events_subscriptions` |
 | Moving, animating or attaching anything | scenegraph `movement_transforms` |
 | Spawning things at runtime, waves, pools | `sys_spawning`, `design_patterns` |
@@ -125,7 +126,8 @@ compile although no digest lists them. Details: `digests`.
 | Guessed device / asset / function names | A loaded skill, else `search_verse_digest` once |
 | No-effect helper inside `if (…)` | `<transacts>` on the helper, or bind it first |
 | Wiring `@editable` refs before a build | `workspace_compile_verse`, then wire |
-| `MoveTo` anywhere; `TeleportTo` / `SetGlobalTransform` in a loop; a bob or spin loop | `keyframed_movement_component` for every entity move (`SetKeyframes` + `Play()`); carried players stand on a keyframed platform |
+| `MoveTo` anywhere; `TeleportTo` / `SetGlobalTransform` in a loop; a bob or spin loop | `keyframed_movement_component` for every entity move (`SetKeyframes` + `Play()`); carried players stand on a keyframed platform; input-driven movers that must feel instant: a `<predicts>` tick (`predicts`) |
+| Rewards, damage, device calls or a changed local in predicted code outside / inside `dictate:` | Same maths on client and server; only server-only actions inside `dictate:` (`predicts`) |
 | `RemoveFromParent`, then `AddEntities` the same entity back; hiding a prop by teleporting it underground | `Disable()` / `Enable()` the entity's meshes; removal is final |
 | Spawn/dispose effects in bursts; one material per mesh | Pools; one cached material per colour |
 | Whole level built in one `OnBegin` pass | Split across ticks |
