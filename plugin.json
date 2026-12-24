@@ -1,7 +1,7 @@
 {
   "id": "uefn",
   "kind": "plugin",
-  "version": "1.2.21",
+  "version": "1.2.22",
   "label": "UEFN",
   "description": "Everything for the UEFN editor in one plugin: actors, assets, Canvas (in-editor AI Cards & 3D generation), data tables, editor control, level design and worldgen, materials, modeling, Niagara VFX, Scene Graph, Verse (digests, compile, UMG, New-file templates, client prediction with <predicts>), animation and retargeting, MetaHuman, physics, Virtual Pointer, testing, UEFN Logs, NPC AI recipes, AI NPCs that talk (LLM conversations) and a game development method (GAME.md: first playable, two-take proof, diagnosis by symptom, paid-asset ledger) for UEFN, Unreal, Roblox, Godot, Unity and web. Bundles every UEFN skill. Serial editor ops (one MCP call per turn).",
   "min_app_version": "1.2.412",
