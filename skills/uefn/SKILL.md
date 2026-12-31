@@ -56,7 +56,7 @@ Verse devices → pick `asset_path` from `workspace_compile_verse.verse_classes`
 (one heavy call at a time) — only after `workspace_compile_verse` succeeded ("STALE REFLECTION"
 otherwise). Scene Graph entities/components → Epic's tools.
 Verse build: `workspace_list_verse_errors` → `workspace_compile_verse` → wire; Epic
-Epic's tools BuildAll when `epic_mcp_online`. Save: one `save_current_level`
+`BuildAll` when `epic_mcp_online`. Save: one `save_current_level`
 at the end of a placement batch.
 
 **Placed-device traps (HARD):**

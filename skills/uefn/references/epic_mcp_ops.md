@@ -1,5 +1,5 @@
 ---
-description: "Epic's official unreal-mcp rules applied to UEFN: check every unreal__* result (silent failures), save before/after bulk edits, wait for Verse builds, mind sessions, concurrency, execute_python batching vs raw Python, classic device options, Epic's tools, which editor owns :8000, MCP console commands, symptom→fix table"
+description: "Epic's official unreal-mcp rules applied to UEFN: check every unreal__* result (silent failures), save before/after bulk edits, wait for Verse builds, mind sessions, concurrency, execute_python batching vs raw Python, classic device options, project agent skills, which editor owns :8000, MCP console commands, symptom→fix table"
 metadata:
   order: 1
   label: "Epic MCP safety & recovery"
@@ -28,7 +28,7 @@ UEFN 44 removed the sandboxed `execute_tool_script`; `execute_python` does both 
 
 | | Batch script | Raw `unreal` Python |
 |---|---|---|
-| Script | only `await call_tool("Tool", **kwargs)` calls and plain logic; last expression = result | `unreal` API calls |
+| Script | only `await call_tool("<qualified_name>", **kwargs)` calls (`search_symbols` gives the name) and plain logic; last expression = result | `unreal` API calls |
 | Use for | 5+ placements / property sets / entity edits in one call (faster) | a gap no toolset covers, after `read_me` / `search_symbols` / `get_symbol` |
 | Ducky rule | default batch path | **last resort**, never for placement, layout, spawning or material assignment |
 
@@ -38,7 +38,7 @@ Python fixes that change script results: in-place `unreal.Array` / `unreal.Set` 
 
 ## Classic devices
 
-Epic's tools edits classic (Blueprint) Creative devices the way the Details panel does: `ListClassicDeviceOptions(devicePath, nameFilter, categoryFilter)` returns each option's `currentValue`, `allowedValues` (or `numAllowedValues` → `GetClassicDeviceOptionValues`), min/max and `bIsActive`; `SetClassicDeviceOption(devicePath, optionName, value)` rejects inactive options and values the option does not accept. A rejected set is the validator talking — enable the gating option first, don't retry the same value. Verse `creative_device` settings are on its `Script` sub-object: `GetProperties` / `SetProperties` (`epic_mcp`). Event options are not listed: use `ListEventBindings` / `AddEventBinding`.
+Epic's device tools edit classic (Blueprint) Creative devices the way the Details panel does: `ListClassicDeviceOptions(devicePath, nameFilter, categoryFilter)` returns each option's `currentValue`, `allowedValues` (or `numAllowedValues` → `GetClassicDeviceOptionValues`), min/max and `bIsActive`; `SetClassicDeviceOption(devicePath, optionName, value)` rejects inactive options and values the option does not accept. A rejected set is the validator talking — enable the gating option first, don't retry the same value. Verse `creative_device` settings are on its `Script` sub-object: `GetProperties` / `SetProperties` (`epic_mcp`). Event options are not listed: use `ListEventBindings` / `AddEventBinding`.
 
 ## Project Agent Skills
 
@@ -54,7 +54,7 @@ Several UEFN / UE editors fight over `127.0.0.1:8000`: the second cannot bind, a
 |---|---|
 | `ModelContextProtocol.StartServer [port]` | Start the server (pass a port if 8000 is taken). |
 | `ModelContextProtocol.StopServer` | Clean restart when the registry is in a bad state. |
-| `RefreshTools` | Re-register every toolset — a toolset is missing or a toolset plugin was just enabled. |
+| `ModelContextProtocol.RefreshTools` | Re-register every toolset — a toolset is missing or a toolset plugin was just enabled. |
 | `ModelContextProtocol.GenerateClientConfig <client>` | `ClaudeCode`, `Cursor`, `VSCode`, `Gemini`, `Codex`, `All`. |
 
 Run them with `exec_console_command`.
@@ -66,7 +66,7 @@ Run them with `exec_console_command`.
 | `unreal__*` missing / `list_toolsets` errors | `epic_mcp_online` is only a TCP probe. `uefn_popups`, retry once, then the closest Ducky tool and finish. Missing tools do not prove the editor is stopped. Editor Settings → MCP → Start if the server is stopped. |
 | Python-backed toolsets (Geometry, PythonScripting) missing | `IsPythonReadyForMainProject` → `EnablePythonForMainProject` (async), then `list_toolsets` again. No MCP tool refreshes the list: the meta-tools are `list_toolsets`, `describe_toolsets`, `describe_tools`, `call_tool`. |
 | "Toolset … not found" for a snake_case or dotted older-build toolset name | Names change between builds: list the live toolsets and call the PascalCase tool (`epic_toolsets`). For a picture of the level call `take_high_res_screenshot`. |
-| An expected toolset missing | `RefreshTools`, re-list. |
+| An expected toolset missing | `ModelContextProtocol.RefreshTools` in the console, re-list. |
 | "Failed to listen on port" in the log | Another editor owns 8000 — close it, or change `ServerPortNumber` and the Ducky MCP URL. |
 | Calls hang | Popup (`uefn_popups` first), Verse build, level load, or a running session. |
 | Tool returns OK but nothing changed | Silent failure — read the payload; verify with `diff` / `GetProperties` / `ListClassicDeviceOptions`. |

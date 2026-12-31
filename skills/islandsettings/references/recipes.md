@@ -16,7 +16,7 @@ Read with Epic `ListClassicDeviceOptions` first; only set options it lists as wr
 **Pattern for every recipe** — Epic device-option tools (its toolset: unreal__describe_toolsets), one property per call, wait for each result:
 
 ```
-unreal__describe_toolsets()   # once — read the exact argument names, never invent them
+unreal__call_tool(tool_name="search_symbols", arguments={"pattern": "ClassicDeviceOption", "kinds": ["TOOL"]})   # once — the exact argument names, never invent them
 unreal__call_tool(tool_name="ListClassicDeviceOptions", arguments={…})  # IslandSettings0: which options exist / are writable
 unreal__call_tool(tool_name="SetClassicDeviceOption", arguments={…})  # one key from the recipe block (devicePath, optionName, value)
 # … repeat SetClassicDeviceOption for each remaining key …

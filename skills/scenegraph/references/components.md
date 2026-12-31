@@ -13,7 +13,7 @@ Always probe the live build first:
 
 ```
 scene_graph_capabilities({})
-unreal__describe_toolsets({})   # find the component/class listing + AddComponent tools (toolset: unreal__describe_toolsets)
+unreal__call_tool({"tool_name": "search_symbols", "arguments": {"pattern": "Component", "kinds": ["TOOL"]}})   # ListComponentClasses, AddComponent, … and their arguments
 ```
 
 Kinds reported by Epic's component listing (`ListComponentClasses`):
@@ -217,13 +217,13 @@ recreate the entity → attach again. Details:
 ### Mesh attachment recipe
 
 ```
+# actors have an AddComponent too, so name the toolset: the qualified_name of the one that takes `entity`, without its last part
 unreal__call_tool({
-  "tool_name": "AddComponent",
-  "arguments": {"entity": "Body_Earth", "componentClass": "<SM_Body_Earth's asset_generated mesh class from ListComponentClasses>"}
+  "toolset_name": "<the entity AddComponent's toolset>", "tool_name": "AddComponent",
+  "arguments": {"entity": {"refPath": "<Body_Earth's path from ListEntities>"}, "componentClass": {"refPath": "<SM_Body_Earth's asset_generated mesh class from ListComponentClasses>"}}
 })
-# a mesh with no transform_component is not positioned at all
-unreal__call_tool({"tool_name": "AddComponent", "arguments": {"entity": "Pivot_Earth", "componentClass": "transform_component"}})
-# argument names: read them from unreal__describe_toolsets first — never invent them
+# a mesh with no transform_component is not positioned at all: add it to Pivot_Earth the same way
+# argument names: read them with search_symbols first — never invent them
 # component fields: ListProperties / SetProperties on the returned component
 ```
 

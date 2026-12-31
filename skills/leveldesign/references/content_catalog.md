@@ -24,9 +24,9 @@ That **Fortnite** tree is a **UI gallery filter**, not a registry path. These al
 
 The hit's `path` is `{package}.{asset}` — append `_C` for the Content Drawer class.
 
-**5+ pieces (HARD):** one Epic `execute_python` script (its toolset: unreal__describe_toolsets) →
-`await call_tool("AddToSceneFromClass", …)` with `actorType.refPath` = that `Package.Asset_C`,
-then `SetActorFolder` in the same script. Example house kit:
+**5+ pieces (HARD):** one Epic `execute_python` script →
+`await call_tool(…)` of `AddToSceneFromClass` with `actorType.refPath` = that `Package.Asset_C`,
+then `SetActorFolder` in the same script (both by their full names: uefn `epic_mcp`, Batching). Example house kit:
 `/Game/Creative/Sets/ArtDeco_Bank/BuildingPieces/AD_Bank_Floor.AD_Bank_Floor_C`.
 
 **Never** `AddToSceneFromAsset` on a `/Game/Creative` prop (mesh or not) — that creates

@@ -47,7 +47,7 @@ stale with every Fortnite update.
 | Conversations model | `gemma-4-26b-npc-v1` replaces `gemini-3.1-flash-lite` (retires Feb 28 2027); Persona Modifier model dropdown | `conversations` |
 | Verse Debugger (Alpha) | VS Code, Run > Start Debugging / F5, needs a UEFN session with Use Verse VM | verse SKILL.md (error checks) |
 | Interactions fixes | interact range matches the prompt; an interactable disabled before the game can be re-enabled; interactables added at runtime work | scenegraph `components` |
-| **Epic MCP** | `execute_python` replaces `execute_tool_script` (Epic's tools retired); devices through Epic's tools (`PlaceDevice`, `Get/Set/ListDeviceProperties` removed); renames (Epic's tools); new toolsets (PCG, WidgetFinder agent toolsets, …); unknown arguments refused | uefn `epic_mcp`, `epic_mcp_ops`, `epic_toolsets`, `creative_devices` (details under MCP below) |
+| **Epic MCP** | `execute_python` replaces `execute_tool_script`; Creative devices have a toolset of their own (`PlaceDevice`, `Get/Set/ListDeviceProperties` removed); the Verse file and Scene Graph toolsets were renamed; new toolsets (PCG, WidgetFinder agent toolsets, …); unknown arguments refused | uefn `epic_mcp`, `epic_mcp_ops`, `epic_toolsets`, `creative_devices` (details under MCP below) |
 
 ### Before that
 
@@ -113,15 +113,15 @@ stale with every Fortnite update.
 
 | Change | Skill |
 | --- | --- |
-| **Epic's tools renamed (breaking):** older snake_case toolset tools became PascalCase tools (`add_to_scene_from_class` → `AddToSceneFromClass`, arg `actorType`); toolset names move between builds, so list them live; Python tool `EnablePythonForMainProject` | uefn `epic_toolsets` (rename table), `epic_mcp` |
+| **Epic's tools renamed (breaking):** older snake_case toolset tools became PascalCase tools (`add_to_scene_from_class` → `AddToSceneFromClass`, arg `actorType`); toolset names move between builds, so list them live; Python tool `EnablePythonForMainProject` | uefn `epic_toolsets`, `epic_mcp` |
 | New toolsets: PCG + PCGSpatial, 7 Sequencer, MetaSound authoring, SoundWave, Prefab, Scene Capture, Curve Atlas, Player State, Insights (Target / Timing / Memory Snapshot), Spatial Profiler, UMG Debug, Widget Static Analysis, Agent Skills, Python Scripting, Geometry | uefn `epic_toolsets` |
 | **Profiling via MCP**: Timing / Verse Insights, Memory Snapshot, Spatial Profiler | uefn `profiling`, `profiling_mcp`, `profiling_fixes` |
 | Cinematics (Sequencer), MetaSound audio, IK Retargeter (in the notes; no IK Retargeter toolset in the live list) | uefn `epic_toolsets`; animation; uefn `audio_metasound`, `creative_devices` (audio) |
-| Batching through `execute_python` + `call_tool` (UEFN 44 removed Epic's tools; raw `unreal` Python stays last resort) | uefn `epic_mcp`, `epic_mcp_ops` |
-| **UEFN 44 device tools:** Epic's tools (`ListDeviceAssets`, classic options, event bindings); placing = `AddToSceneFromAsset`; Verse device settings = Epic's tools on `Script`; `PlaceDevice` / `Get/Set/ListDeviceProperties` removed | uefn `epic_mcp`, `creative_devices` |
-| **UEFN 44 Canvas & BYOK tools:** Epic's tools (Cards workflow, `RunCard`, `RefineCard`, `GetCardImages`, `SaveCardToContent`), Epic's tools (`CreateCanvas`, `ListBackends`, provenance), the BYOK authoring tools | `canvas`, uefn `epic_toolsets` |
+| Batching through `execute_python` + `call_tool` (UEFN 44 removed `execute_tool_script`; raw `unreal` Python stays last resort) | uefn `epic_mcp`, `epic_mcp_ops` |
+| **UEFN 44 device tools:** `ListDeviceAssets`, classic options, event bindings; placing = `AddToSceneFromAsset`; Verse device settings = `GetProperties` / `SetProperties` on `Script`; `PlaceDevice` / `Get/Set/ListDeviceProperties` removed | uefn `epic_mcp`, `creative_devices` |
+| **UEFN 44 Canvas & BYOK tools:** Cards (`RunCard`, `RefineCard`, `GetCardImages`, `SaveCardToContent`), canvases (`CreateCanvas`, `ListBackends`, provenance), the BYOK authoring tools | `canvas`, uefn `epic_toolsets` |
 | **UEFN 44 renames:** meta-tools `describe_toolsets` / `describe_tools`; unknown arguments are refused | uefn `epic_mcp`, `epic_toolsets`; scenegraph `editor_tools` |
-| **UEFN 44 new toolsets:** Verse tags (Epic's tools), Memory Calculation, WidgetFinder, Input (PIE input), PCG editor subsystem, Unreal Assistant context, 51 Epic agent skills (`ListSkills`) | uefn `epic_toolsets` |
+| **UEFN 44 new toolsets:** Verse tags, Memory Calculation, WidgetFinder, Input (PIE input), PCG editor subsystem, Unreal Assistant context, 51 Epic agent skills (`ListSkills`) | uefn `epic_toolsets` |
 | MCP settings in **Editor Settings** (not per project), Start / Stop, config setup button, server instructions, image content, auto-start fix | uefn `epic_mcp` |
 
 ## Publishing and Creator Portal

@@ -55,7 +55,7 @@ A relevant project skill **overrides** generic defaults. Authoring them: `agent_
 
 ## Batching
 
-5+ editor ops → use whatever scripting tool the live catalog lists (`unreal__describe_toolsets`), typically one `execute_python` script: `read_me` once per session, `describe_toolsets` for every toolset the script calls, then `execute_python` with `{"script": {"content": "<python>", "language": "Python"}}`. `unreal` is preimported and top-level `await` works; call tools with `await call_tool("<tool>", argName=value)` (tool name as the live catalog lists it, keyword args — returns JSON-shaped data, object refs as `{"refPath": path}`, raises on failure). No `run()`: the script's **last expression** is the result (`print` only reaches the Output Log). `await asyncio.sleep(0)` in long loops.
+5+ editor ops → use whatever scripting tool the live catalog lists (`unreal__describe_toolsets`), typically one `execute_python` script: `read_me` once per session, `describe_toolsets` for every toolset the script calls, then `execute_python` with `{"script": {"content": "<python>", "language": "Python"}}`. `unreal` is preimported and top-level `await` works; call tools with `await call_tool("<qualified_name>", argName=value)` (toolset + tool, as `search_symbols` returns it; a short name fails here; keyword args — returns JSON-shaped data, object refs as `{"refPath": path}`, raises on failure). No `run()`: the script's **last expression** is the result (`print` only reaches the Output Log). `await asyncio.sleep(0)` in long loops.
 
 ## Reference files
 

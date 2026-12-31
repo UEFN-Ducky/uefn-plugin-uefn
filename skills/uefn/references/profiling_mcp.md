@@ -1,5 +1,5 @@
 ---
-description: "My island has frame drops / hitches / lag / stutter / low FPS / memory over budget / runs badly on mobile: profile it and fix it through the Epic UEFN MCP. The agent loop: running session, baseline capture (Spatial Profiler stats, Timing Insights trace, Memory Snapshot), read it, propose fixes, ask, apply, push, re-capture and compare. Symptom to tool table and the exact Epic's tools / Epic's tools calls"
+description: "My island has frame drops / hitches / lag / stutter / low FPS / memory over budget / runs badly on mobile: profile it and fix it through the Epic UEFN MCP. The agent loop: running session, baseline capture (Spatial Profiler stats, Timing Insights trace, Memory Snapshot), read it, propose fixes, ask, apply, push, re-capture and compare. Symptom to tool table and the exact calls"
 metadata:
   order: 31
   label: "Profile + fix via MCP"
@@ -15,7 +15,7 @@ end to end: frame drops traced to a CPU Niagara waterfall at **46 ms median**
 (budget 16.7 ms), fixed, then re-captured with every frame under budget.
 
 Tools and budgets: `profiling`. Causes and fixes: `profiling_fixes`.
-Calls go through `unreal__call_tool(toolset_name, tool_name, arguments)`; Epic
+Calls go through `unreal__call_tool(tool_name, arguments)`; Epic
 MCP rules (check every result, serial calls) are in `epic_mcp`.
 
 ## The loop
@@ -64,7 +64,7 @@ again. Each entry has `instanceId`, `displayName` and `bIsServer`. The client is
    About 20 s is enough. `GetCaptureStatus {instanceId}` shows `elapsedSeconds`.
 4. `StopCapture {instanceId}` → `.utrace` path. `ListCaptures {}`
    lists this session's captures; `ListSavedCaptures {}` lists older ones.
-5. Read it: no `unreal__*` tool analyzes a trace. Epic's tools
+5. Read it: no `unreal__*` tool analyzes a trace. Epic's trace target toolset
    has only `ListTargets`, `ListCaptures`, `ListSavedCaptures` (its description
    mentions a trace analyzer; no tool exposes one). The Verse Insights video
    shows Claude Code calling a separate MCP server its user named **`unreal-insights`**

@@ -24,9 +24,10 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
   skill names one) and edit the copy. Author from scratch only when nothing is close.
 - **Reusable PCG tools:** save a graph (plus its parameters) as an asset in the project
   and reuse it across islands — one graph, many instances with different params/seeds.
-- **Graph editing IS exposed** through Epic MCP's PCG tools (list them live; its toolset: unreal__describe_toolsets),
-  called with `unreal__call_tool("<tool>", {...})`. Read the
-  argument names from `unreal__describe_toolsets` once; don't guess them.
+- **Graph editing IS exposed** through Epic MCP's PCG tools. List them with their arguments once
+  (`search_symbols` with `{"pattern": "PCG", "kinds": ["TOOL"]}`); don't guess them. Nearly every one is there twice, in
+  two toolsets, so call it with `toolset_name` (a `qualified_name` without its last part): the toolset that
+  also has `RunPCGInstantGraph`. The short name alone answers `not found`.
 - **Epic's PCG agent skills ship in the editor.** Before any PCG work:
   `unreal__call_tool("ListSkills", {})`, then `GetSkills` with the `Skill_PCGGraphGeneration` path it returns, and follow it.
   Others (`ListSkills` shows all): `Skill_InstantLevelOperations` (fire-and-forget ops),
@@ -82,7 +83,7 @@ deterministic placement (seed + noise, not AI) for forests, cities, POIs, scatte
 
 Rules: say the seed in your summary. Use counts as feedback (ExecuteGraphInstance messages + GetNodeDataView
 counts); Epic says take no screenshot loop unless asked. Take one screenshot at the end. Build the whole graph in one
-Epic `execute_python` (`await call_tool("AddSubgraphNode", …)`,
+Epic `execute_python` (`await call_tool("<AddSubgraphNode's qualified_name>", …)`,
 keyword args; `jsonParams` as `json.dumps`). Call `CreateGraph` directly first.
 One graph per session unless asked; a graph needs ≥1 Spawn node to show anything.
 Cleanup: `RemoveFromScene{actor: volume}` removes its spawned instances too;

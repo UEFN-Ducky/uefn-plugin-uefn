@@ -15,7 +15,8 @@ teleporters, timers, **Audio Players**, etc.
 **Prefer nested Epic UEFN MCP** (`skill_read_subskill("uefn", "epic_mcp")`):
 
 ```
-unreal__describe_toolsets({ "toolset_names": [] })
+# exact arguments of the device tools:
+unreal__call_tool({"tool_name": "search_symbols", "arguments": {"pattern": "Device", "kinds": ["TOOL"]}})
 unreal__call_tool({
   "tool_name": "ListDeviceAssets",   # or ListClassicDeviceOptions / SetClassicDeviceOption / event bindings
   "arguments": { … }                 # use refPath objects from prior Epic returns
@@ -34,7 +35,7 @@ sub-object: `GetProperties({"instance": {"refPath": <device>}, "properties": ["S
 `SetProperties({"instance": {"refPath": <device>}, "values": "{\"Script\": {…}}"})` (`values` is JSON text; `epic_mcp`).
 
 The old Ducky Creative-device find/inspect/set tools were pruned and no longer exist.
-Call `unreal__describe_toolsets` first to read the exact argument names — never invent them.
+Look the tool up first (`search_symbols`, `epic_mcp`: Find the tool) for its exact argument names — never invent them.
 If `ducky_get_status.epic_mcp_online` is false or an Epic call errors twice, degrade:
 `spawn_actor(asset_path=…, location=…, label=…, folder=…)` places props and Verse devices
 and you finish the task — never "offline → stop".
@@ -64,7 +65,7 @@ See SERIAL: one mutating/editor call per assistant message..
 
 **Do not** use VerseDevice `@editable` tools for ToyOptions (e.g. granter item list).
 
-**Island Settings:** same Epic's tools path; load
+**Island Settings:** the same Epic tools; load
 `skill_read_subskill("islandsettings", "session_setup")`.
 Rule: `MaxPlayers = N` requires **N Player Spawn Pads**.
 
@@ -86,10 +87,9 @@ all listed via digests: `list_verse_types(digest="fortnite", kind="class", name_
 When the user says **place / add / put** triggers, granters, teleporters, spawn pads — **do it immediately** with defaults. Prefer Epic's tools:
 
 ```
-unreal__describe_toolsets({ "toolset_names": [] })
 unreal__call_tool({
   "tool_name": "ListDeviceAssets",
-  "arguments": {}
+  "arguments": {"nameFilter": "Granter"}
 })
 unreal__call_tool({
   "tool_name": "AddToSceneFromAsset",
@@ -115,8 +115,7 @@ cycled once each from the Verse handler.
 
 ```
 search_verse_digest(query="teleporter")   # optional — confirms teleporter_device API
-unreal__describe_toolsets(toolset_names=["Epic's tools"])   # exact argument names — never invent them
-unreal__call_tool(tool_name="ListDeviceAssets", arguments={})
+unreal__call_tool(tool_name="ListDeviceAssets", arguments={"nameFilter": "Teleporter"})
 # → Creative Teleporter device asset (not Athena B_Teleporter gadgets)
 unreal__call_tool(tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
 unreal__call_tool(tool_name="SetClassicDeviceOption", arguments={…})  # after ListClassicDeviceOptions; one option per call
@@ -138,8 +137,7 @@ Verse). **Never** Speakers, prop “horn” meshes, or Scene Graph `sound_compon
 as the primary path.
 
 ```
-unreal__describe_toolsets(toolset_names=["Epic's tools"])   # exact argument names — never invent them
-unreal__call_tool(tool_name="ListDeviceAssets", arguments={})
+unreal__call_tool(tool_name="ListDeviceAssets", arguments={"nameFilter": "Audio"})
 # pick the Creative Audio Player device (not a prop kit / Speakers)
 unreal__call_tool(tool_name="AddToSceneFromAsset", arguments={"assetPath": …, "name": …, "xform": …})  # ONE call, wait
 unreal__call_tool(tool_name="SetClassicDeviceOption", arguments={…})  # sound / play options, one at a time
@@ -196,7 +194,7 @@ assume it is the Player Movement Device until the asset name matches.
   now affects button scale.
 - **Cinematic Sequence device:** `GetSequenceLength` in Verse.
 - **Audio:** sound waves and MetaSounds can be made through MCP
-  (`ImportFile` → Epic's tools
+  (`ImportFile` → Epic's MetaSound
   preset builders; `BuildToAsset` failed in live tests) — `audio_metasound`; play them with the
   **Audio Player** device as above.
 - Fixed: pasting a device that has an `@editable` device reference no longer shares that

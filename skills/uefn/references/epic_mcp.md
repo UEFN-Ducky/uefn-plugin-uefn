@@ -19,7 +19,7 @@ below.
 
 **NEVER `execute_python` to spawn / place / assign materials through the `unreal` API.**
 5+ editor ops → one Epic `execute_python` script that only chains
-`await call_tool("Tool", ...)` (Batching below), not
+`await call_tool("<full tool name>", ...)` (Batching below), not
 `EditorLevelLibrary.spawn_actor_from_object` in the Ducky listener.
 
 **Check every result (HARD):** Epic tools can report failure in the payload with no
@@ -48,17 +48,25 @@ Check health: `ducky_get_status` → `epic_mcp_online` (a TCP probe, not a sessi
 
 Epic does **not** expose flat `unreal__<tool>` names. Every editor Epic call is:
 
-1. `unreal__list_toolsets` — discover toolset names  
-2. `unreal__describe_toolsets({ "toolset_names": [] })` — tool names and descriptions (`"include_schemas": true` adds argument schemas); `unreal__describe_tools({ "tool_names": ["<Tool>"] })` for single tools  
-3. `unreal__call_tool({ "tool_name": "<Tool>", "arguments": {…} })`
+1. **Find the tool** (full name and arguments in one call):
+   `unreal__call_tool({ "tool_name": "search_symbols", "arguments": { "pattern": "ClassicDeviceOption", "kinds": ["TOOL"], "max_results": 10 } })`.
+   Each hit has its `signature` (the exact arguments) and its `qualified_name` (toolset + tool). `pattern` is a
+   regular expression (`AddToSceneFromClass|SetActorFolder`). An `Object`, `Actor` or `type[…]` argument is `{"refPath": "<path>"}`.
+2. **Call it:** `unreal__call_tool({ "tool_name": "<Tool>", "arguments": {…} })`. The short name (`ListDeviceAssets`,
+   `CreateEntity`, `BuildAll`) is enough: Ducky fills in its live toolset. A name several toolsets share
+   (`AddComponent`, `ImportFile`, nearly all PCG tools) answers `not found` and lists them: add `toolset_name`, the
+   `qualified_name` without its last part.
+3. **Browse, or `search_symbols` is missing** (Python off for the project): `unreal__list_toolsets` →
+   `unreal__describe_toolsets({ "toolset_names": ["<name from that list>"], "include_schemas": true })`. It wants at
+   least one name. `unreal__describe_tools({ "tool_names": ["<qualified_name>"] })` takes full names only.
 
-`tool_name` is the short name from describe (e.g. `ListDeviceAssets`, `CreateEntity`, `BuildAll`). Unknown arguments are refused ("called with unrecognized parameter(s) … Valid parameters: […]"): retry with the names it lists. Prefer short names; if Epic rejects, retry with the fully qualified name from describe.
+Unknown arguments are refused ("called with unrecognized parameter(s) … Valid parameters: […]"): retry with the names it lists.
 
 **SERIAL:** one `unreal__call_tool` (or other heavy editor op) per assistant turn.
 
 ## Key toolsets (UEFN)
 
-Toolset and tool names are Epic's and change between builds: never type them from memory. Ducky lists them live; run `unreal__list_toolsets`, then `unreal__describe_toolsets` for the job (its toolset: `unreal__describe_toolsets`). Jobs and what to look for:
+Toolset and tool names are Epic's and change between builds: never type them from memory, find them live (above). Jobs and what to look for:
 
 | Job | What to look for in the live list |
 |-----|-----------------------------------|
@@ -78,7 +86,7 @@ Toolset and tool names are Epic's and change between builds: never type them fro
 | Batched calls + Python | `read_me` (once per session), `execute_python(script)` — chains tools with `await call_tool(...)` (Batching below); `search_symbols`, `get_symbol` look up tools and the `unreal` API. Raw `unreal` code is the **last resort**, see `epic_mcp_ops` |
 | Object properties | `ListProperties`, `GetProperties(instance, properties)`, `SetProperties(instance, values)`, `GetPropertySchema`, `GetClass` — any object, a Verse device's `Script` settings and Scene Graph components included |
 
-Always `describe_toolsets` before first call in a session if arguments are unclear — property names and `refPath` shapes are Epic-owned (arguments are camelCase: `actorType`, `assetPath`, `folderPath`). How to discover and the gotchas: `skill_read_subskill("uefn", "epic_toolsets")`. Epic fixed dialogue popups stalling MCP progress; keep `dismiss_uefn_modal` for anything that still blocks.
+Always look a tool up (`search_symbols`) before its first call in a session if its arguments are unclear — property names and `refPath` shapes are Epic-owned (arguments are camelCase: `actorType`, `assetPath`, `folderPath`). How to discover and the gotchas: `skill_read_subskill("uefn", "epic_toolsets")`. Epic fixed dialogue popups stalling MCP progress; keep `dismiss_uefn_modal` for anything that still blocks.
 
 ## Placing devices
 
@@ -110,11 +118,12 @@ unsandboxed Python in the editor (`unreal` preimported, top-level `await` allowe
 The sandboxed `execute_tool_script` no longer exists. Workflow:
 
 1. `read_me` once per session.
-2. `unreal__describe_toolsets` (or `get_symbol("Tool")`) for every tool the script calls.
+2. `search_symbols` for every tool the script calls: a script needs each one's `qualified_name`. The short
+   name fails there (`is not registered`), because Ducky fills in the toolset only on direct calls.
 3. `unreal__call_tool(tool_name="execute_python", arguments={"script": {"content": "<python>", "language": "Python"}})`.
 
-Inside the script: `await call_tool("Tool", argName=value, ...)` (full tool
-name, keyword arguments) returns the tool's return value as JSON-shaped data
+Inside the script: `await call_tool("<qualified_name>", argName=value, ...)` (keyword
+arguments) returns the tool's return value as JSON-shaped data
 (object refs as `{"refPath": path}`) and raises on failure. Reading a field the tool
 does not declare raises `KeyError`, even through `.get`. The **last expression** is
 the result (a string as-is, anything else as JSON); `print` goes to the Output Log
@@ -125,12 +134,14 @@ rule still applies to the single script call (one per turn), the batching happen
 inside the editor.
 
 ```python
+# The qualified_name of each, from search_symbols: they move between builds.
+PLACE, FOLDER = "<AddToSceneFromClass's>", "<SetActorFolder's>"
 placed = []
 for i, (x, y) in enumerate([(0, 0), (400, 0), (800, 0)]):
-    actor = await call_tool("AddToSceneFromClass",
+    actor = await call_tool(PLACE,
         actorType={"refPath": "/Game/Creative/Props/X/BP_Crate.BP_Crate_C"},
         name=f"Crate_{i}", xform={"translation": {"x": x, "y": y, "z": 0}})
-    await call_tool("SetActorFolder", actor=actor, folderPath="Props/Crates")
+    await call_tool(FOLDER, actor=actor, folderPath="Props/Crates")
     placed.append(actor)
     await asyncio.sleep(0)
 placed
@@ -164,4 +175,4 @@ Only when Epic is offline **or** the job is Ducky-only:
 - `spawn_actor` for leftover `_C` props Epic cannot place (never a `StaticMesh` / BakeData / HLOD hit)  
 
 The old Ducky Creative-device find/inspect/set, PIE, and entity/component tools were
-pruned and no longer exist — never call them. Creative devices, entities/components and PIC/session all go through Epic's tools (discover them with `unreal__describe_toolsets`).
+pruned and no longer exist — never call them. Creative devices, entities/components and PIC/session all go through Epic's tools (`search_symbols` finds them).

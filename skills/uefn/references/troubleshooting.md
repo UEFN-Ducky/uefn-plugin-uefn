@@ -53,7 +53,7 @@ Slow island, hitches, memory over budget → `profiling` / `profiling_mcp` / `pr
 | Asset rename breaks Verse | Enable Reflect UE Redirectors into Verse Manifest — `verse_build_lifecycle`. |
 | Undo still showed "push needed"; entity placement errored in live edit; crash muting voice chat | Fixed. Live edit now covers entity prefab assets, snap tools and brush volumes (Blocking / Post Process); Water Body Exclusion Volumes still need Push Changes. |
 | Migrated assets missing until restart | Fixed — do not restart UEFN for it. |
-| Logs tool | Epic `GetLogEntries` (renamed from Epic's tools). |
+| Logs tool | Epic `GetLogEntries`. |
 
 **Lore:** diff `.uefnproject`, `.verse` and `.uplugin` files in VS Code; the
 24-hour check-in reminder is gone (work is backed up automatically); the VS Code

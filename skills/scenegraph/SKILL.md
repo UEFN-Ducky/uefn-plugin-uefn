@@ -89,9 +89,9 @@ hidden and reused, never destroyed and recreated in bursts (verse
 `runtime_pitfalls` §4).
 
 **Entity CRUD is nested Epic UEFN MCP.** Settings → MCPs → **UEFN MCP (Epic)**.
-Use `unreal__list_toolsets` → `unreal__describe_toolsets` → `unreal__call_tool` with the tool name
+Look a tool up with `search_symbols`, then `unreal__call_tool` with its name
 (`ListEntities`, `CreateEntity`, `AddComponent`,
-`SetEntityTransform`, … — its toolset: unreal__describe_toolsets). There are no flat `unreal__<tool>` MCP tools.
+`SetEntityTransform`, …; uefn `epic_mcp`: Find the tool). There are no flat `unreal__<tool>` MCP tools.
 Ducky keeps prefab helpers (`create_empty_prefab`, `create_prefab_from_entities`,
 `instantiate_prefab`, `convert_actors_to_entities`) plus `scene_graph_capabilities`.
 Epic toolsets speak **XYZ**; do not pass SpatialMath LUF into Epic `arguments`.
@@ -135,18 +135,19 @@ list/create uses Epic `ListEntities` / `CreateEntity`.
 
 ```
 scene_graph_capabilities({})
-unreal__describe_toolsets({})   # find the entity tools and their exact arguments
+unreal__call_tool({"tool_name": "search_symbols", "arguments": {"pattern": "Entity|Component", "kinds": ["TOOL"]}})   # the entity tools and their exact arguments
 unreal__call_tool({
   "tool_name": "ListEntities",
   "arguments": {}
 })
 unreal__call_tool({
   "tool_name": "CreateEntity",
-  "arguments": { … }   # XYZ; follow describe_toolsets schema / refPath
+  "arguments": { … }   # XYZ; arguments as its signature says / refPath
 })
+# actors have an AddComponent too: name the toolset (the entity one's qualified_name without its last part)
 unreal__call_tool({
-  "tool_name": "AddComponent",
-  "arguments": { … }
+  "toolset_name": "<the entity AddComponent's toolset>", "tool_name": "AddComponent",
+  "arguments": { … }   # entity, componentClass
 })
 # Component fields: ListProperties / GetProperties / SetProperties
 # on the component object; SetEntityTransform as needed.
@@ -167,6 +168,7 @@ unreal__call_tool({"tool_name": "CreatePrefab",
 # 2. Edit its contents with the entity tools on rootEntity
 #    (/<Proj>/Prefabs/EP_Lamp.Default__EP_Lamp_C): AddComponent, SetProperties
 #    on the component, CreateEntity with parentEntity = rootEntity for children (transforms relative to the root).
+#    AddComponent, GetComponents and RemoveComponent need toolset_name (actors have them too).
 #    Class paths: ListComponentClasses {"nameFilter": "..."}.
 
 # 3. Push edits to placed copies, then save the asset.

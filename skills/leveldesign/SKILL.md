@@ -29,12 +29,13 @@ Big levels: fewer, larger pieces; build or stream at most one piece per tick; mo
 
 **Epic UEFN MCP FIRST (HARD):** `ducky_get_status` → when `epic_mcp_online`,
 place/move/batch via nested Epic `unreal__*` only
-(`unreal__list_toolsets` → `unreal__describe_toolsets` → `unreal__call_tool`).
+(look a tool up with `search_symbols`, then `unreal__call_tool`).
 Devices → `ListDeviceAssets` →
-`AddToSceneFromAsset` (its toolset: unreal__describe_toolsets). Actors/props →
+`AddToSceneFromAsset`. Actors/props →
 `AddToSceneFromClass` and Epic's actor tools. **5+ placements** →
 one Epic `execute_python`
-script of `await call_tool("Tool", …)` calls (`read_me` once per session; not raw
+script of `await call_tool("<qualified_name>", …)` calls (`read_me` once per session; the full
+names come from `search_symbols`, a short one fails in a script; not raw
 `unreal` spawn APIs, not a listener `execute_python` loop). PIC/session →
 Epic's session tools. Map: `skill_read_subskill("uefn", "epic_mcp")`.
 
@@ -52,8 +53,8 @@ SERIAL: one mutating/editor call per assistant message.. Gameplay SFX/horns = Cr
 
 **Place like Content Drawer (HARD):** search `/Game/Creative/**` → keep only
 `BlueprintGeneratedClass` / `*_C`. **5+ Fortnite pieces** → Epic
-`execute_python` → `await call_tool("AddToSceneFromClass", …)`
-with `actorType.refPath` = full `Package.Asset_C`, then `SetActorFolder` in the same script.
+`execute_python` → `await call_tool(…)` of `AddToSceneFromClass`
+with `actorType.refPath` = full `Package.Asset_C`, then `SetActorFolder` in the same script (full names, uefn `epic_mcp`: Batching).
 **Never** `AddToSceneFromAsset` for a `/Game/Creative` prop — that spawns
 `FortStaticMeshActor` and cook-fails `AssetValidator_AssetReferenceRestrictions`.
 Devices → `ListDeviceAssets` → `AddToSceneFromAsset` (location + yaw, no Scale),

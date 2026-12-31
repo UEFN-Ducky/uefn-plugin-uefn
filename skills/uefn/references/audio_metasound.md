@@ -10,9 +10,9 @@ metadata:
 # Audio: SoundWaves + MetaSound via Epic MCP
 
 Tested live in UEFN (claudeduckytest, Nov 1 2026). Results per step are marked
-**tested** / **fails** below. its toolset: Epic's tools (1 tool) and
-Epic's tools (8 tools) — `epic_toolsets`. Call
-`unreal__describe_toolsets` first; one mutating `unreal__call_tool` per turn.
+**tested** / **fails** below. The tools are `ImportFile` for sound waves and Epic's MetaSound
+authoring tools: read their arguments with `search_symbols` (`epic_mcp`: Find the tool) first; one
+mutating `unreal__call_tool` per turn.
 
 **Play sounds with the Creative Audio Player device** (`creative_devices`), never Speakers
 or prop meshes. MetaSound is only how you make or tune the sound asset.
@@ -20,7 +20,8 @@ or prop meshes. MetaSound is only how you make or tune the sound asset.
 ## 1. Import an audio file — tested
 
 ```
-unreal__call_tool(tool_name="ImportFile", arguments={
+# Meshes, textures and tables have an ImportFile too: search_symbols "SoundWave.*ImportFile" gives this one's qualified_name
+unreal__call_tool(toolset_name="<that name without .ImportFile>", tool_name="ImportFile", arguments={
   "folderPath": "<content_root>/Audio",          # get_project_info().content_root, never /Game
   "assetName":  "SW_Theme",
   "sourceFile": "C:\\…\\theme.wav"})             # absolute path on disk

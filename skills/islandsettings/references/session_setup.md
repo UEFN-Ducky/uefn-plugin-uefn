@@ -58,7 +58,7 @@ DefaultClassIdentifier: {"class_type": "NoClass", "class_slot": 1}
 **One Player Spawn Pad per MaxPlayers slot.** Epic device tools first (its toolset: unreal__describe_toolsets):
 
 ```
-unreal__describe_toolsets()   # exact argument names — never invent them
+unreal__call_tool(tool_name="search_symbols", arguments={"pattern": "ListDeviceAssets|AddToSceneFrom|GetClass", "kinds": ["TOOL"]})   # exact argument names — never invent them
 unreal__call_tool(tool_name="ListDeviceAssets", arguments={})  # pick the Player Spawn Pad asset
 # place N pads (or N-P more), ~200–400 uu apart (XYZ) — ONE AddToSceneFromAsset per call;
 # wait for each result before the next (never parallel / same-turn multi)

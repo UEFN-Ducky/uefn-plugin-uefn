@@ -32,7 +32,7 @@ wait for each result before the next** (never same-turn multi wire/spawn/save).
 ## Creative golden path (granter example)
 
 ```
-unreal__describe_toolsets(toolset_names=["Epic's tools"])   # read exact argument names — never invent them
+unreal__call_tool(tool_name="search_symbols", arguments={"pattern": "ClassicDeviceOption", "kinds": ["TOOL"]})  # exact argument names — never invent them
 unreal__call_tool(tool_name="ListClassicDeviceOptions", arguments={"devicePath": …})  # "MyGoldGranter"'s options
 unreal__call_tool(tool_name="SetClassicDeviceOption",   arguments={"devicePath": …, "optionName": …, "value": …})  # one option per call, wait
 save_current_level()                                                     # once at the end — never save_level=true inside other calls

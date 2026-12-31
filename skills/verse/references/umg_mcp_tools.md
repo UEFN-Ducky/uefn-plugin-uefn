@@ -10,7 +10,7 @@ metadata:
 ## UMG MCP tools workflow
 
 **Probe first:** `ducky_get_status` → when `epic_mcp_online` use nested `unreal__*`
-(its toolset: `unreal__describe_toolsets`; describe then call). Listener `umg_*` is second. Never `execute_python`
+(find the tool with `search_symbols`, then call it). Listener `umg_*` is second. Never `execute_python`
 `ToolsetRegistry.get_all_toolset_json_schemas()` (hard-crash).
 
 Listener-backed tools gated by the **verse** Store plugin.
@@ -19,7 +19,7 @@ Listener-backed tools gated by the **verse** Store plugin.
 
 ```
 ducky_get_status
-# epic_mcp_online → unreal__describe_toolsets({ "toolset_names": [] })
+# epic_mcp_online → unreal__call_tool({"tool_name": "search_symbols", "arguments": {"pattern": "Widget", "kinds": ["TOOL"]}})
 umg_capabilities()   # listener second
 ```
 
@@ -49,7 +49,7 @@ Also: `uefn_editor_python_hints(topic="umg")`.
 | `bind_verse_field` | Verse field → widget property; `mode` OneWayToDestination (default) / TwoWay / OneTime… |
 | `bind_widget_event` | Custom Button `OnButtonClicked` / `OnButtonHighlight` / `OnButtonUnhighlight` → a Verse field (event, bool or int). `OnClicked` fails to compile and is remapped. Reaches into a child: `Main_Button.OnButtonClicked`. A path that binds nothing raises; a repeat returns `already_bound`; `sends` is what the event passes (new bindings send 0) |
 | `list_widget_bindings` | Property `bindings` and click `events` (source path → field, `sends`) |
-| `set_widget_property` | Any property on a widget, slot or class default object (Epic's tools). `listed_properties` gives each value format; a wrong name fails |
+| `set_widget_property` | Any property on a widget, slot or class default object (Epic `SetProperties`). `listed_properties` gives each value format; a wrong name fails |
 | `list_bindable_properties` | Destination and event names |
 
 ### Recommended agent flow
@@ -70,13 +70,13 @@ Follow `verse_ui_kit` for what to build; this is the tool order.
 
 ### Epic toolsets behind these tools
 
-Epic's tools (AddVerseField with `spec{type, eventParameterTypes, defaultValue, visibility,
+Verse fields (AddVerseField with `spec{type, eventParameterTypes, defaultValue, visibility,
 writeAccess, bIsVar}`, EditVerseField, DuplicateVerseField, RemoveVerseField, ListVerseFields,
-GetSupportedVerseFieldTypes, BindWidgetPropertyToVerseField), Epic's tools (CreateViewBinding,
+GetSupportedVerseFieldTypes, BindWidgetPropertyToVerseField), view bindings (CreateViewBinding,
 CreateViewEventBinding, SetBindingMode, RemoveWidgetViewBinding, ListWidgetViewEvents, ViewModels,
-FixupMVVMData), Epic's tools (CreateAndAddWidget with `widgetBlueprint`,
+FixupMVVMData), the widget tree (CreateAndAddWidget with `widgetBlueprint`,
 `widgetClass`, `widgetDisplayName`, `parentWidget`, `childIndex`; WrapWidgets, MoveWidget, RenameWidget, Replace…,
-Add/Move/RemoveUIComponent, CompileWidgetBlueprint), Epic's tools (create, rename,
+Add/Move/RemoveUIComponent, CompileWidgetBlueprint), widget animations (create, rename,
 length, AddWidgetToAnimation, RemoveWidgetBinding — older-build fixed it returning true for a binding
 that did not exist). Full list: uefn `epic_mcp`. Prefer the Ducky tools above; they compile and
 report errors.
@@ -96,7 +96,7 @@ Never `get_editor_property` on `WidgetTree`. Never dump a toolset JSON schema. N
 
 Epic's own tools, when you call them through `unreal__call_tool`:
 
-- Epic's tools (older builds): `ListProperties` before `SetProperties` (`instance` + `values` as a JSON string; confirm the argument names with `unreal__describe_toolsets`). A wrong property name fails the call.
+- `ListProperties` before `SetProperties` (`instance` + `values` as a JSON string; `search_symbols` shows the argument names). A wrong property name fails the call.
 - Save with `SaveAsset` for each path you changed (older-build `save_assets`, where an empty list saved every unsaved asset in the project, including other people's work).
 - Overrides that save and compile but fail asset validation: `isFocusable` on buttons, `Margin` on text blocks. Pad the slot instead.
 - A call that hangs for minutes usually means an editor dialog is open (often revision control) — ask the user to check the editor.

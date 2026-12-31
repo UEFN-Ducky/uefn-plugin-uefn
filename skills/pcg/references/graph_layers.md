@@ -75,7 +75,9 @@ z ±100000). A Polygon2D as Bounding Shape on a sampler returns 0 points in UEFN
 
 ## Build it by tool (Epic's PCG tools)
 
-1. `unreal__describe_toolsets` once (its toolset: the PCG one, live): read the argument names, never guess.
+1. `search_symbols` once with `{"pattern": "PCG", "kinds": ["TOOL"]}`: read the argument names, never guess.
+   Nearly every PCG tool is there twice, in two toolsets: a call by its short name alone answers `not found`. Pass
+   `toolset_name` (a `qualified_name` without its last part): the toolset that also has `RunPCGInstantGraph`.
 2. Tag the road actors (`<net>_roads`; the City network uses `CityRoads`).
 3. `CreateGraph{name, path: <content_root>/WorldGen/PCG}`. The default `/Game/PCG` fails.
 4. `AddNode` per node **in plan order** with all its settings in `jsonParams` (a JSON string, camelCase keys),
